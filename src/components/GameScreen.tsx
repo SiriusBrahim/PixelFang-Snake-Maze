@@ -179,17 +179,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         >
             {bonusFood && bonusRemainingMs > 0 ? (
               <div className="w-full h-full flex items-center gap-1.5 px-1">
-                <Sparkles className="w-4 h-4 text-[#8A6B00] animate-pulse shrink-0" />
-                <div className="flex-1 h-2.5 bg-black/20 rounded-sm overflow-hidden border border-[#3A3F44]/30">
+                <Sparkles className="w-4 h-4 text-[#8A6B00] shrink-0" />
+                <div className="flex-1 h-2.5 bg-black/15 rounded-full overflow-hidden border border-[#3A3F44]/25">
                   <div
-                    className={`h-full transition-all duration-100 ${
-                      bonusRemainingMs <= 1500 ? 'bg-red-500 animate-pulse' : 'bg-[#C49A00]'
-                    }`}
+                    className="h-full rounded-full bg-[#C49A00] transition-[width] duration-300"
                     style={{ width: `${bonusPercent}%` }}
                   />
                 </div>
-                <span className="text-xs font-bold font-mono-retro text-[#3A3F44] min-w-[32px] text-right tabular-nums">
-                  {(bonusRemainingMs / 1000).toFixed(1)}s
+                <span className="text-[10px] font-bold font-mono-retro tracking-wider text-[#3A3F44] min-w-[42px] text-right">
+                  {lang === 'tr' ? 'BONUS' : 'BONUS'}
                 </span>
               </div>
             ) : (
