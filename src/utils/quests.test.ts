@@ -32,6 +32,10 @@ afterAll(() => {
 });
 
 describe('QuestManager', () => {
+  it('uses the device-local calendar date for daily reset', () => {
+    expect(getTodayDateString(new Date(2026, 10, 29, 0, 30))).toBe('2026-11-29');
+  });
+
   let manager: QuestManager;
 
   beforeEach(() => {
