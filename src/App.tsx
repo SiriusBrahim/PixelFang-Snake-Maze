@@ -227,6 +227,7 @@ export const App: React.FC = () => {
   // timers can all observe the same death, but Game Over is entered once.
   const gameOverTransitionRef = useRef<GameOverTransition>(new GameOverTransition());
   const gameLoopIntervalRef = useRef<number | null>(null);
+  const lastGameTickAtRef = useRef(0);
   const postGameTimeoutRef = useRef<number | null>(null);
   const lastCheckpointAtRef = useRef(0);
 
@@ -951,15 +952,21 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (screen !== 'game' || countdown !== null) return;
-    const interval = window.setInterval(
-      () => dispatch({ type: 'TICK', randomSeed: createRandomSeed(), elapsedMs: gameSpeed }),
-      gameSpeed
-    );
+    const readMonotonicTime = () =>
+      typeof performance !== 'undefined' ? performance.now() : Date.now();
+    lastGameTickAtRef.current = readMonotonicTime();
+    const interval = window.setInterval(() => {
+      const now = readMonotonicTime();
+      const elapsedMs = Math.max(0, now - lastGameTickAtRef.current);
+      lastGameTickAtRef.current = now;
+      dispatch({ type: 'TICK', randomSeed: createRandomSeed(), elapsedMs });
+    }, gameSpeed);
     // Tracked so the terminal transition can stop the loop synchronously
     // instead of waiting for React to unmount the game screen.
     gameLoopIntervalRef.current = interval;
     return () => {
       window.clearInterval(interval);
+      lastGameTickAtRef.current = 0;
       if (gameLoopIntervalRef.current === interval) gameLoopIntervalRef.current = null;
     };
   }, [screen, countdown, gameSpeed]);
