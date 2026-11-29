@@ -953,3 +953,14 @@
   .theme-modern .pf-hud-capsule { border-radius:11px !important; padding-inline:.2rem !important; }
   .theme-modern .pf-hud-score { font-size:.95rem !important; }
 }
+
+/* Classic HUD keeps its monochrome LCD frame rather than adopting glass surfaces. */
+.theme-classic .pf-hud { display:flex !important; gap:.35rem !important; padding:.2rem 0 !important; }
+.theme-classic .pf-hud-capsule {
+  border:2px solid rgb(58 63 68 / 48%);
+  border-radius:6px;
+  background:rgb(162 197 177 / 48%);
+  color:#1e2328;
+}
+.theme-classic .pf-hud-eyebrow { color:rgb(58 63 68 / 78%); }
+.theme-classic .pf-hud-back { border:2px solid rgb(58 63 68 / 45%); border-radius:6px; }
