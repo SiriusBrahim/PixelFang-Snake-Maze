@@ -120,13 +120,7 @@ export class DifficultyManager {
   }
 
   public rollFoodType(random: () => number, isClassic: boolean, score: number): 'regular' | 'golden' | 'ice' | 'poison' | 'mystery' {
-    if (isClassic || score < 15) return 'regular';
-    const r = random();
-    if (r < 0.08) return 'golden';
-    if (r < 0.16) return 'ice';
-    if (r < 0.24) return 'poison';
-    if (r < 0.32) return 'mystery';
-    return 'regular';
+    return rollFoodType(random, isClassic, score);
   }
 }
 
@@ -134,9 +128,24 @@ export class DifficultyManager {
  * Single source of truth for bonus-food spawn checkpoints. Both the reducer
  * and App's session analytics must use the selected difficulty profile.
  */
-export function isBonusSpawnScore(score: number, profile: DifficultyProfile): boolean {
+export function hasCrossedBonusSpawnScore(previousScore: number, score: number, profile: DifficultyProfile): boolean {
   const interval = DIFFICULTY_PROFILES[profile].bonusSpawnInterval;
-  return Number.isInteger(score) && score > 0 && score % interval === 0;
+  if (!Number.isInteger(previousScore) || !Number.isInteger(score) || score <= previousScore) return false;
+  return Math.floor(score / interval) > Math.floor(previousScore / interval);
+}
+
+export function rollFoodType(
+  random: () => number,
+  isClassic: boolean,
+  score: number
+): 'regular' | 'golden' | 'ice' | 'poison' | 'mystery' {
+  if (isClassic || score < 15) return 'regular';
+  const roll = random();
+  if (roll < 0.10) return 'golden';
+  if (roll < 0.16) return 'ice';
+  if (roll < 0.20) return 'poison';
+  if (roll < 0.25) return 'mystery';
+  return 'regular';
 }
 
 export const difficultyManager = new DifficultyManager('modern');
