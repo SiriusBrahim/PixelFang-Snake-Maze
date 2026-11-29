@@ -130,4 +130,13 @@ export class DifficultyManager {
   }
 }
 
+/**
+ * Single source of truth for bonus-food spawn checkpoints. Both the reducer
+ * and App's session analytics must use the selected difficulty profile.
+ */
+export function isBonusSpawnScore(score: number, profile: DifficultyProfile): boolean {
+  const interval = DIFFICULTY_PROFILES[profile].bonusSpawnInterval;
+  return Number.isInteger(score) && score > 0 && score % interval === 0;
+}
+
 export const difficultyManager = new DifficultyManager('modern');
