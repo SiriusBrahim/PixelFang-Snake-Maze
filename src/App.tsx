@@ -193,7 +193,7 @@ export const App: React.FC = () => {
     undefined,
     () => createInitialGameState(selectedMode, [], difficultyProfile)
   );
-  const { snake, direction, food, bonusFood, obstacles, score, gameSpeed, foodType } = gameState;
+  const { snake, direction, food, bonusFood, obstacles, score, gameSpeed } = gameState;
 
   // Countdown
   const [countdown, setCountdown] = useState<number | null>(null);
