@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DifficultyManager } from './difficultyManager.ts';
+import { DifficultyManager, isBonusSpawnScore } from './difficultyManager.ts';
 
 describe('DifficultyManager', () => {
   it('retro profile exactly mirrors v1.0 parameters and thresholds', () => {
@@ -23,6 +23,14 @@ describe('DifficultyManager', () => {
     expect(modern.getMaxObstacles(40)).toBe(4);
     expect(modern.getLevel(10)).toBe(1);
     expect(modern.getLevel(50)).toBe(3);
+  });
+
+  it('uses the same profile-specific bonus spawn checkpoints as the game loop', () => {
+    expect(isBonusSpawnScore(8, 'modern')).toBe(true);
+    expect(isBonusSpawnScore(10, 'modern')).toBe(false);
+    expect(isBonusSpawnScore(10, 'retro')).toBe(true);
+    expect(isBonusSpawnScore(8, 'retro')).toBe(false);
+    expect(isBonusSpawnScore(0, 'modern')).toBe(false);
   });
 
   it('allows switching between profiles at runtime', () => {
