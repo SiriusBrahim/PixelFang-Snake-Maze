@@ -1073,3 +1073,37 @@
 @media (prefers-reduced-motion: reduce) {
   .pf-achievements-fill { transition: none; }
 }
+
+
+/* --- Compact Modern menu on short Android screens -----------------------
+   The general short-height rules above are more specific than the base
+   menu styles, but the Modern theme's later button rules used to override
+   their compact sizing. Keep all primary actions visible without scrolling. */
+@media (max-height: 820px) {
+  .theme-modern .pf-menu { gap: 0.15rem; }
+  .theme-modern .pf-menu .pf-brand { padding-block: 0; }
+  .theme-modern .pf-menu .pf-menu-actions { gap: 0.35rem; }
+  .theme-modern .pf-menu .menu-button {
+    min-height: 42px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.86rem;
+    line-height: 1.15;
+  }
+  .theme-modern .pf-menu .pf-mode-dropdown {
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    font-size: 0.82rem;
+  }
+  .theme-modern .pf-menu .pf-footer button,
+  .theme-modern .pf-menu .pf-footer a { padding-block: 0.3rem; }
+}
+@media (max-height: 700px) {
+  .theme-modern .pf-menu .pf-brand svg { width: 2.55rem; height: 2.55rem; }
+  .theme-modern .pf-menu .pf-brand .font-black { font-size: 1.12rem; }
+  .theme-modern .pf-menu .pf-highscore { margin-top: 0.1rem; padding: 0.25rem 0.65rem; font-size: 0.72rem; }
+  .theme-modern .pf-menu .pf-mode-select { gap: 0.2rem; }
+}
+
+/* Keep the board's geometry fixed while food-effect feedback changes. */
+.pf-board-frame { aspect-ratio: 1 / 1; }
+.pf-board-frame > canvas { display: block; }
