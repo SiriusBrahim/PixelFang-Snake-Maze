@@ -467,7 +467,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
 
         // Special food is paced by both pickup count and active gameplay time.
         // A failed random roll also requires a fresh pickup batch and short cooldown.
-        const foodsSinceSpecial = (state.foodsSinceSpecial ?? 0) + 1;
+        const foodsSinceSpecial = (state.foodsSinceSpecial ?? 0) + (state.foodType === 'regular' ? 1 : 0);
         let nextFoodsSinceSpecial = foodsSinceSpecial;
         let nextFoodType: FoodType = 'regular';
         let specialFoodCooldownMs = nextSpecialFoodCooldownMs;
