@@ -1381,6 +1381,7 @@ export const App: React.FC = () => {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         lang={lang}
+        onToggleLang={handleToggleLang}
         uiTheme={uiTheme}
         onSelectUiTheme={handleSelectUiTheme}
         soundEnabled={soundEnabled}
@@ -1419,7 +1420,6 @@ export const App: React.FC = () => {
           onSelectMode={handleSelectMode}
           selectedCustomMazeId={selectedCustomMazeId}
           onSelectCustomMaze={handleSelectCustomMaze}
-          onToggleLang={handleToggleLang}
           onNewGame={() => startNewGame()}
           onResume={resumeSavedGame}
           onCareer={openCareer}
