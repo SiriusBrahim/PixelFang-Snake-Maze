@@ -9,6 +9,18 @@
 
 export type GameOutcome = 'lost' | 'won' | 'time_up';
 
+/**
+ * A stale screen ref can still say "game" during the same commit that
+ * requests Game Over. Background lifecycle events must not replace that
+ * terminal transition with a Pause screen.
+ */
+export function shouldPauseForBackground(
+  screen: string,
+  terminalTransitionConsumed: boolean
+): boolean {
+  return screen === 'game' && !terminalTransitionConsumed;
+}
+
 export function isTerminalGameEvent(
   event: { type?: string } | null | undefined
 ): boolean {
