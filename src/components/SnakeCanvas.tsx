@@ -44,6 +44,7 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const previousSnakeRef = useRef(snake);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const isModern = visualTheme === 'modern';
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
