@@ -433,7 +433,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         // Bonus Food only in modes with hasBonusFood === true.
         const bonusFood =
           state.modeConfig.hasBonusFood &&
-          isBonusSpawnScore(score, state.difficultyProfile ?? 'modern')
+          hasCrossedBonusSpawnScore(state.score, score, state.difficultyProfile ?? 'modern')
             ? freeCells(snake, state.obstacles, [state.food], random, snake[0])
             : state.bonusFood;
 
