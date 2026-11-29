@@ -360,6 +360,76 @@ describe('gameReducer', () => {
       }
     );
 
+    it('waits for both five food pickups and the active-time cooldown before rolling a special food', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: [5, 4] as [number, number],
+        score: 14,
+        foodsSinceSpecial: 3,
+        specialFoodCooldownMs: 0,
+      };
+
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 2 });
+
+      expect(next.foodType).toBe('regular');
+      expect(next.foodsSinceSpecial).toBe(4);
+      expect(next.specialFoodCooldownMs).toBe(0);
+    });
+
+    it('counts down the special-food cooldown only during active game ticks', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: [5, 4] as [number, number],
+        score: 14,
+        foodsSinceSpecial: 4,
+        specialFoodCooldownMs: 5000,
+      };
+
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 2, elapsedMs: 300 });
+
+      expect(next.foodType).toBe('regular');
+      expect(next.foodsSinceSpecial).toBe(5);
+      expect(next.specialFoodCooldownMs).toBe(4700);
+    });
+
+    it('rolls a special food only after the pickup and timer gates are both satisfied', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: [5, 4] as [number, number],
+        score: 14,
+        foodsSinceSpecial: 4,
+        specialFoodCooldownMs: 0,
+      };
+
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 2 });
+
+      expect(next.foodType).toBe('ice');
+      expect(next.foodsSinceSpecial).toBe(0);
+      expect(next.specialFoodCooldownMs).toBe(12000);
+    });
+
+    it('never lets ice food slow the movement interval below the baseline speed ratio', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: [5, 4] as [number, number],
+        foodType: 'ice' as const,
+        gameSpeed: 290,
+      };
+
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 7 });
+
+      expect(next.gameSpeed).toBe(300);
+      expect(GameLogic.INITIAL_SPEED / next.gameSpeed).toBe(1);
+    });
+
     it('time_attack mode triggers time_up preserving score when time expires', () => {
       const state = {
         ...createInitialGameState('time_attack'),
