@@ -13,6 +13,7 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   lang: Language;
+  onToggle: () => void;
   uiTheme: 'classic' | 'modern';
   onSelectUiTheme: (theme: 'classic' | 'modern') => void;
   soundEnabled: boolean;
@@ -46,6 +47,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   lang,
+  onToggleLang,
   uiTheme,
   onSelectUiTheme,
   soundEnabled,
