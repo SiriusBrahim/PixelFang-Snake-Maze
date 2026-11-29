@@ -360,6 +360,23 @@ describe('gameReducer', () => {
       }
     );
 
+    it('spawns bonus food when a multi-point effect crosses a checkpoint', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: [5, 4] as [number, number],
+        foodType: 'golden' as const,
+        score: 7,
+      };
+
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 42 });
+
+      expect(next.score).toBe(12);
+      expect(next.bonusFood).not.toBeNull();
+      expect(next.event?.bonusSpawned).toBe(true);
+    });
+
     it('waits for both five food pickups and the active-time cooldown before rolling a special food', () => {
       const state = {
         ...createInitialGameState('maze'),
