@@ -1107,3 +1107,30 @@
 /* Keep the board's geometry fixed while food-effect feedback changes. */
 .pf-board-frame { aspect-ratio: 1 / 1; }
 .pf-board-frame > canvas { display: block; }
+
+
+/* Special-food descriptions are visible before pickup; result feedback gets
+   a stronger but still compact contrast without changing board layout. */
+.pf-food-effect {
+  max-width: 100%;
+  min-height: 1.25rem;
+  padding-inline: 0.55rem;
+  font-size: clamp(0.58rem, 2.5vw, 0.68rem);
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%);
+}
+.pf-food-effect.is-result { animation: pf-food-result 1.8s ease-in-out 1; }
+@keyframes pf-food-result {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.045); }
+}
+.theme-modern .pf-food-effect {
+  border-width: 1px;
+  box-shadow: 0 0 12px rgb(85 214 194 / 16%);
+}
+.theme-modern .pf-food-effect.is-available { background: #172f39; }
+.theme-modern .pf-food-effect.is-result { background: #263c2c; border-color: #a8f06a; color: #d9ffb8; }
+@media (prefers-reduced-motion: reduce) {
+  .pf-food-effect.is-result { animation: none; }
+}
