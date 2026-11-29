@@ -1,5 +1,11 @@
 # PixelFang – Gerçek Cihaz Test Bekleyenleri
 
+## Kullanıcı cihaz geri bildirimi — 29 Kasım 2026
+
+- [x] Kullanıcı mevcut kullanımda yeni Game Over donması veya benzer bir kararlılık sorunu gözlemlemedi. Bu, şu ana kadarki olumlu gözlemdir; uzun oturum, arka plan/ön plan ve zorla kapatma senaryolarının tamamı test edilmiş sayılmaz.
+- [x] Kullanıcı Modern tema ve sadeleştirme yaklaşımını genel olarak uygun buldu.
+- [ ] Kariyer > Başarımlar alanı için Modern tema uyarlaması PR #7'de yapıldı; yeni APK ile son görsel kontrol bekliyor.
+
 > Bu liste otomatik testlerin yerine geçmez. Maddeler gerçek Android cihazda doğrulanana kadar bekleyen iş olarak kalır. İlk kaynak: [2026-11-26 AI denetim raporu](reviews/2026-11-26-ai-review-01.md).
 
 - [ ] Game Over akışı: ölüm sonrası ekranın anında açılması; paylaş, yeniden dene ve menü kontrolleri.
