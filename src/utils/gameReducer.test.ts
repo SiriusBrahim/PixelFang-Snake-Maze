@@ -414,6 +414,24 @@ describe('gameReducer', () => {
       expect(next.specialFoodCooldownMs).toBe(12000);
     });
 
+    it('does not count a special-food pickup as a normal pickup for the next spawn', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: [5, 4] as [number, number],
+        foodType: 'golden' as const,
+        score: 20,
+        foodsSinceSpecial: 2,
+        specialFoodCooldownMs: 0,
+      };
+
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 7 });
+
+      expect(next.foodsSinceSpecial).toBe(2);
+      expect(next.foodType).toBe('regular');
+    });
+
     it('never lets ice food slow the movement interval below the baseline speed ratio', () => {
       const state = {
         ...createInitialGameState('maze'),
