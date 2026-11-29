@@ -231,6 +231,8 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         mode,
         modeConfig,
         difficultyProfile: baseState.difficultyProfile ?? state.difficultyProfile ?? 'modern',
+        foodsSinceSpecial: baseState.foodsSinceSpecial ?? 0,
+        specialFoodCooldownMs: baseState.specialFoodCooldownMs ?? 10000,
         obstacles: modeConfig.hasObstacles ? [...customObs] : [],
       };
       initialState.food = freeCells(initialState.snake, initialState.obstacles, [], random, initialState.snake[0]) ?? initialState.food;
