@@ -407,7 +407,7 @@ describe('gameReducer', () => {
         specialFoodCooldownMs: 0,
       };
 
-      const next = gameReducer(state, { type: 'TICK', randomSeed: 2 });
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 142 });
 
       expect(next.foodType).toBe('ice');
       expect(next.foodsSinceSpecial).toBe(0);
