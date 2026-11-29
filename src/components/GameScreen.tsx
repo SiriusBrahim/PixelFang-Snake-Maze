@@ -20,7 +20,6 @@ interface GameScreenProps {
   bonusRemainingMs?: number;
   timeRemainingMs?: number;
   foodType?: FoodType;
-  foodApproachDirection?: Direction | null;
   direction: Direction;
   colors: ThemeColors;
   visualTheme?: 'classic' | 'modern';
@@ -58,7 +57,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   bonusRemainingMs = 0,
   timeRemainingMs,
   foodType = 'regular',
-  foodApproachDirection = null,
   direction,
   colors,
   visualTheme = 'classic',
@@ -139,10 +137,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             {foodEffect === 'poison' && <Skull className="w-3 h-3" aria-hidden="true" />}
             {foodEffect === 'mystery' && <Sparkles className="w-3 h-3" aria-hidden="true" />}
             {t(lang, `food_${foodEffect}_effect`)}
-          </span>
-        ) : foodType !== 'regular' && foodType !== 'bonus' && foodApproachDirection ? (
-          <span className="pf-food-hint inline-block px-2 py-0.5 rounded-full text-[10px] font-bold font-mono-retro">
-            {t(lang, 'food_approach_hint', { direction: ({ UP: '↑', DOWN: '↓', LEFT: '←', RIGHT: '→' })[foodApproachDirection] })}
           </span>
         ) : null}
       </div>
