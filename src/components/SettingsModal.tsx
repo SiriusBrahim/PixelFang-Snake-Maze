@@ -463,6 +463,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 bonusFood={null}
                 direction="UP"
                 colors={colors}
+                visualTheme={uiTheme}
                 isPreview={true}
               />
             </div>
