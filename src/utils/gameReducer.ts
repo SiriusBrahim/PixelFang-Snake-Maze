@@ -3,7 +3,7 @@ import { Direction, FoodType, GameMode, Point } from '../types.ts';
 import { GAME_MODES, GameModeConfig } from '../constants/gameModes.ts';
 import { applyFoodEffect } from './foodTypes.ts';
 import { getReachableCells, isPathAvailable } from './pathfinding.ts';
-import { DIFFICULTY_PROFILES, DifficultyProfile, isBonusSpawnScore } from './difficultyManager.ts';
+import { DIFFICULTY_PROFILES, DifficultyProfile, hasCrossedBonusSpawnScore, rollFoodType } from './difficultyManager.ts';
 import { isGameMode } from './gameSession.ts';
 
 export interface GameEngineState {
@@ -23,6 +23,8 @@ export interface GameEngineState {
   modeConfig: GameModeConfig;
   foodType: FoodType;
   timeRemainingMs?: number;
+  foodsSinceSpecial: number;
+  specialFoodCooldownMs: number;
 }
 
 export interface GameEvent {
@@ -35,6 +37,7 @@ export interface GameEvent {
   gameSpeed: number;
   gameSpeedBefore: number;
   foodType?: FoodType;
+  bonusSpawned?: boolean;
   sound?: 'regular' | 'bonus' | 'golden' | 'ice' | 'poison' | 'mystery';
 }
 
@@ -72,6 +75,8 @@ export function createInitialGameState(
     mode: safeMode,
     modeConfig,
     foodType: 'regular',
+    foodsSinceSpecial: 0,
+    specialFoodCooldownMs: 10000,
     timeRemainingMs: modeConfig.timeLimitSeconds ? modeConfig.timeLimitSeconds * 1000 : undefined,
   };
 }
@@ -238,6 +243,8 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         mode,
         modeConfig: GAME_MODES[mode],
         foodType: action.state.foodType || 'regular',
+        foodsSinceSpecial: action.state.foodsSinceSpecial ?? 0,
+        specialFoodCooldownMs: action.state.specialFoodCooldownMs ?? 0,
         directionQueue: [],
         eventId: state.eventId,
         event: null,
@@ -263,10 +270,12 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
     case 'TICK': {
       const random = nextRandom(action.randomSeed);
 
+      const elapsed = Math.max(0, action.elapsedMs ?? state.gameSpeed);
+      const nextSpecialFoodCooldownMs = Math.max(0, (state.specialFoodCooldownMs ?? 0) - elapsed);
+
       // FR-13-R: Time Attack countdown
       let nextTimeRemaining = state.timeRemainingMs;
       if (state.modeConfig.timeLimitSeconds !== undefined) {
-        const elapsed = action.elapsedMs ?? state.gameSpeed;
         nextTimeRemaining = Math.max(
           0,
           (state.timeRemainingMs ?? state.modeConfig.timeLimitSeconds * 1000) - elapsed
@@ -346,6 +355,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         directionQueue,
         lastNarrowCell,
         timeRemainingMs: nextTimeRemaining,
+        specialFoodCooldownMs: nextSpecialFoodCooldownMs,
       };
 
       if (hitOwnTail || hitObstacle) {
@@ -404,9 +414,9 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         // Adjust speed using mode speedIncrement + difficulty profile + food effect
         const speedInc = state.modeConfig.speedIncrement;
         const difficulty = getDifficultyConfig(state);
-        const gameSpeed = Math.max(
-          difficulty.minSpeed,
-          state.gameSpeed - speedInc + effect.speedDelta
+        const gameSpeed = Math.min(
+          difficulty.initialSpeed,
+          Math.max(difficulty.minSpeed, state.gameSpeed - speedInc + effect.speedDelta)
         );
 
         // Adjust snake segments
@@ -455,16 +465,19 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
             ? addObstacle(state.obstacles, snake, nextFood, bonusFood, random)
             : state.obstacles;
 
-        // Classic mode intentionally keeps regular food; specialized food is maze-only.
-        const isClassic = !state.modeConfig.hasObstacles;
-        const foodRoll = !isClassic && score >= 15 ? random() : 1;
-        const nextFoodType: FoodType =
-          foodRoll < 0.08 ? 'golden' :
-          foodRoll < 0.16 ? 'ice' :
-          foodRoll < 0.24 ? 'poison' :
-          foodRoll < 0.32 ? 'mystery' : 'regular';
+        // Special food is paced by both pickup count and active gameplay time.
+        // A failed random roll also requires a fresh pickup batch and short cooldown.
+        const foodsSinceSpecial = (state.foodsSinceSpecial ?? 0) + 1;
+        let nextFoodsSinceSpecial = foodsSinceSpecial;
+        let nextFoodType: FoodType = 'regular';
+        let specialFoodCooldownMs = nextSpecialFoodCooldownMs;
+        if (state.modeConfig.hasObstacles && score >= 15 && foodsSinceSpecial >= 5 && nextSpecialFoodCooldownMs <= 0) {
+          nextFoodType = rollFoodType(random, false, score);
+          nextFoodsSinceSpecial = 0;
+          specialFoodCooldownMs = nextFoodType === 'regular' ? 5000 : 12000;
+        }
         return withEvent(
-          { ...movedState, snake, obstacles, bonusFood, food: nextFood, score, gameSpeed, foodType: nextFoodType },
+          { ...movedState, snake, obstacles, bonusFood, food: nextFood, score, gameSpeed, foodType: nextFoodType, foodsSinceSpecial: nextFoodsSinceSpecial, specialFoodCooldownMs },
           {
             type: 'regular-food',
             score,
@@ -473,6 +486,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
             narrowPass,
             diedToOwnTail: false,
             foodType: state.foodType,
+            bonusSpawned: bonusFood !== null && state.bonusFood === null && hasCrossedBonusSpawnScore(state.score, score, state.difficultyProfile ?? 'modern'),
             sound: effect.sound,
           },
           state.gameSpeed
