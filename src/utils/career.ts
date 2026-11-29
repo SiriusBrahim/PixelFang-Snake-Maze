@@ -25,7 +25,7 @@ export interface DetailedCareerStats {
 }
 
 function getTodayString(): string {
-  return new Date().toISOString().slice(0, 10);
+  return getTodayDateString();
 }
 
 function getWeekString(): string {
