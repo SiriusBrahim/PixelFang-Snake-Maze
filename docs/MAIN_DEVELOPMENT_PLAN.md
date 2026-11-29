@@ -1,5 +1,7 @@
 # PixelFang – Ana Geliştirme ve Yayına Hazırlık Planı
 
+> **Arşiv notu:** Bu plan 27 Kasım 2026 tarihli `docs/ai-review-archive` dalından aktarılmış tarihsel bir snapshot'tır. İçindeki PR, CI, signing ve ilerleme durumları güncel kabul edilmemelidir. Güncel durum PR #7'nin son commit'i ve GitHub Actions üzerinden doğrulanmalıdır.
+
 > **Plan sürümü:** 1.0 — 27 Kasım 2026  
 > **Takip yöntemi:** Tamamlanan işler [x], bekleyen işler [ ] olarak işaretlenir. Bir iş ancak kod, test, CI veya cihaz kanıtı görüldüğünde tamamlandı sayılır.  
 > **Kapsam:** En fazla 5 aşama. Bu dosya aktif ve kısa ana takip planıdır; raporların ayrıntılı teknik kuyruğu için [Birleşik Geliştirme Yol Haritası](DEVELOPMENT_ROADMAP.md) ve [Cihaz Test Listesi](DEVICE_TEST_BACKLOG.md) kullanılır.
