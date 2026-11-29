@@ -378,11 +378,10 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         const midY = (by + 0.5) * cellSize;
         const radius = cellSize * 0.46;
 
-        const isUrgent = bonusRemainingMs <= 1500;
-        const flashAlpha = isUrgent && !prefersReducedMotion ? Math.sin(now / 80) * 0.35 + 0.65 : 1;
+        // Keep the timed reward calm and readable; no alarm-like flashing.
 
         ctx.save();
-        ctx.globalAlpha = flashAlpha;
+        ctx.globalAlpha = 1;
         if (isModern) {
           ctx.shadowColor = '#FFD740';
           ctx.shadowBlur = 14;
@@ -490,20 +489,35 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
             break;
           }
           case 'mystery': {
-            drawRoundedRect(
-              fx * cellSize + 2,
-              fy * cellSize + 2,
-              cellSize - 4,
-              cellSize - 4,
-              5,
-              '#FF9800',
-              '#E65100'
+            const radius = cellSize * 0.39;
+            const orb = ctx.createRadialGradient(
+              midX - radius * 0.35,
+              midY - radius * 0.4,
+              radius * 0.08,
+              midX,
+              midY,
+              radius
             );
+            orb.addColorStop(0, '#FFF8C6');
+            orb.addColorStop(0.45, '#FFC857');
+            orb.addColorStop(1, '#E88A32');
+            ctx.beginPath();
+            ctx.arc(midX, midY, radius, 0, Math.PI * 2);
+            ctx.fillStyle = orb;
+            ctx.fill();
+            ctx.strokeStyle = '#A85D28';
+            ctx.lineWidth = Math.max(1, cellSize * 0.055);
+            ctx.stroke();
+
+            // A soft four-point sparkle communicates a reward, not a hazard.
+            ctx.save();
+            ctx.translate(midX, midY);
+            ctx.rotate(Math.PI / 4);
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = `bold ${Math.floor(cellSize * 0.65)}px monospace`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('?', midX, midY + 1);
+            ctx.globalAlpha = 0.9;
+            ctx.fillRect(-cellSize * 0.045, -cellSize * 0.2, cellSize * 0.09, cellSize * 0.4);
+            ctx.fillRect(-cellSize * 0.2, -cellSize * 0.045, cellSize * 0.4, cellSize * 0.09);
+            ctx.restore();
             break;
           }
           case 'regular':
