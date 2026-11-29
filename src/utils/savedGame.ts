@@ -100,6 +100,10 @@ export function parseSavedGameSnapshot(
       const checkpointReader = (key: string) => checkpointValues.get(key) ?? null;
       const restored = parseSavedGameSnapshot(checkpointReader, fallbackDifficulty);
       if (!restored) return null;
+      const foodsSinceSpecial = state.foodsSinceSpecial ?? 0;
+      const specialFoodCooldownMs = state.specialFoodCooldownMs ?? 0;
+      if (!Number.isInteger(foodsSinceSpecial) || foodsSinceSpecial < 0 || foodsSinceSpecial > 100 ||
+        !Number.isFinite(specialFoodCooldownMs) || specialFoodCooldownMs < 0 || specialFoodCooldownMs > 60000) return null;
       const stats = checkpoint.sessionStats;
       if (stats && [
         stats.sessionFoodEaten, stats.bonusFoodEaten, stats.longestSnake,
@@ -118,6 +122,7 @@ export function parseSavedGameSnapshot(
       }
       return {
         ...restored,
+        state: { ...restored.state, foodsSinceSpecial, specialFoodCooldownMs },
         bonusRemainingMs: Math.max(0, Math.min(
           GameLogic.BONUS_FOOD_DISPLAY_TIMEOUT_MS,
           Number.isFinite(checkpoint.bonusRemainingMs) ? checkpoint.bonusRemainingMs! : 0
