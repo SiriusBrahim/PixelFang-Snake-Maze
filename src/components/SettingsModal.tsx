@@ -13,7 +13,7 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   lang: Language;
-  onToggle: () => void;
+  onToggleLang: () => void;
   uiTheme: 'classic' | 'modern';
   onSelectUiTheme: (theme: 'classic' | 'modern') => void;
   soundEnabled: boolean;
@@ -169,6 +169,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          <section className="pf-language-setting rounded-xl border border-[#3A3F44]/20 bg-white/35 p-3">
+            <h3 className="mb-2 text-sm font-bold font-mono-retro">{t(lang, 'language')}</h3>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label={t(lang, 'language')}>
+              <button
+                type="button"
+                disabled={lang === 'tr'}
+                aria-pressed={lang === 'tr'}
+                onClick={() => { soundManager.playButtonClick(); onToggleLang(); }}
+                className={`rounded-lg border px-3 py-2 text-sm font-bold font-mono-retro transition ${lang === 'tr' ? 'pf-language-active' : ''}`}
+              >
+                Türkçe
+              </button>
+              <button
+                type="button"
+                disabled={lang === 'en'}
+                aria-pressed={lang === 'en'}
+                onClick={() => { soundManager.playButtonClick(); onToggleLang(); }}
+                className={`rounded-lg border px-3 py-2 text-sm font-bold font-mono-retro transition ${lang === 'en' ? 'pf-language-active' : ''}`}
+              >
+                English
+              </button>
+            </div>
+          </section>
           {isCapacitor() && (
             <button
               type="button"
