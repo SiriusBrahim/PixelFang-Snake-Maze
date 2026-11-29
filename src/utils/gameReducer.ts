@@ -3,9 +3,8 @@ import { Direction, FoodType, GameMode, Point } from '../types.ts';
 import { GAME_MODES, GameModeConfig } from '../constants/gameModes.ts';
 import { applyFoodEffect } from './foodTypes.ts';
 import { getReachableCells, isPathAvailable } from './pathfinding.ts';
-import { DIFFICULTY_PROFILES, DifficultyProfile } from './difficultyManager.ts';
+import { DIFFICULTY_PROFILES, DifficultyProfile, isBonusSpawnScore } from './difficultyManager.ts';
 import { isGameMode } from './gameSession.ts';
-import { isBonusSpawnScore } from './difficultyManager.ts';
 
 export interface GameEngineState {
   snake: Point[];
