@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DifficultyManager, isBonusSpawnScore } from './difficultyManager.ts';
+import { DifficultyManager, hasCrossedBonusSpawnScore, rollFoodType } from './difficultyManager.ts';
 
 describe('DifficultyManager', () => {
   it('retro profile exactly mirrors v1.0 parameters and thresholds', () => {
@@ -25,12 +25,22 @@ describe('DifficultyManager', () => {
     expect(modern.getLevel(50)).toBe(3);
   });
 
-  it('uses the same profile-specific bonus spawn checkpoints as the game loop', () => {
-    expect(isBonusSpawnScore(8, 'modern')).toBe(true);
-    expect(isBonusSpawnScore(10, 'modern')).toBe(false);
-    expect(isBonusSpawnScore(10, 'retro')).toBe(true);
-    expect(isBonusSpawnScore(8, 'retro')).toBe(false);
-    expect(isBonusSpawnScore(0, 'modern')).toBe(false);
+  it('detects bonus checkpoints crossed by multi-point food effects', () => {
+    expect(hasCrossedBonusSpawnScore(7, 12, 'modern')).toBe(true);
+    expect(hasCrossedBonusSpawnScore(8, 12, 'modern')).toBe(false);
+    expect(hasCrossedBonusSpawnScore(9, 10, 'retro')).toBe(true);
+    expect(hasCrossedBonusSpawnScore(10, 12, 'retro')).toBe(false);
+    expect(hasCrossedBonusSpawnScore(12, 11, 'modern')).toBe(false);
+  });
+
+  it('uses a reduced weighted special-food chance and preserves mode gating', () => {
+    expect(rollFoodType(() => 0.05, false, 15)).toBe('golden');
+    expect(rollFoodType(() => 0.13, false, 15)).toBe('ice');
+    expect(rollFoodType(() => 0.18, false, 15)).toBe('poison');
+    expect(rollFoodType(() => 0.22, false, 15)).toBe('mystery');
+    expect(rollFoodType(() => 0.5, false, 15)).toBe('regular');
+    expect(rollFoodType(() => 0.01, true, 50)).toBe('regular');
+    expect(rollFoodType(() => 0.01, false, 14)).toBe('regular');
   });
 
   it('allows switching between profiles at runtime', () => {
