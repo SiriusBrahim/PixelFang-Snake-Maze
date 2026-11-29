@@ -194,7 +194,9 @@ export const storage = {
     getStorage().removeItem(key);
   },
   getNumber(key: string, fallback: number): number {
-    const value = Number(this.getItem(key));
+    const rawValue = this.getItem(key);
+    if (rawValue === null || rawValue.trim() === '') return fallback;
+    const value = Number(rawValue);
     return Number.isFinite(value) ? value : fallback;
   },
   getJson<T>(key: string, fallback: T): T {
