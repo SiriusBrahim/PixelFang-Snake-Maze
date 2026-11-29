@@ -58,10 +58,10 @@ jobs:
         run: |
           set -euo pipefail
           expected='com.aiwhishpers.snakemaze2026'
-          grep -q "applicationId \"$expected\"" android/app/build.gradle || {
-            echo "::error::android/app/build.gradle applicationId is not $expected"; exit 1; }
-          grep -q "namespace = \"$expected\"" android/app/build.gradle || {
-            echo "::error::android/app/build.gradle namespace is not $expected"; exit 1; }
+          grep -q "applicationId \"$expected\"" apps/android/app/build.gradle || {
+            echo "::error::apps/android/app/build.gradle applicationId is not $expected"; exit 1; }
+          grep -q "namespace = \"$expected\"" apps/android/app/build.gradle || {
+            echo "::error::apps/android/app/build.gradle namespace is not $expected"; exit 1; }
           grep -q "appId: '$expected'" capacitor.config.ts || {
             echo "::error::capacitor.config.ts appId is not $expected"; exit 1; }
           echo "Package identity verified: $expected"
@@ -71,7 +71,7 @@ jobs:
       - name: Verify native portrait lock
         run: |
           set -euo pipefail
-          manifest='android/app/src/main/AndroidManifest.xml'
+          manifest='apps/android/app/src/main/AndroidManifest.xml'
           grep -q 'android:screenOrientation="portrait"' "$manifest" || {
             echo "::error::$manifest does not declare android:screenOrientation=\"portrait\""; exit 1; }
           echo "Portrait lock verified"
@@ -129,7 +129,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build debug APK with test ads
-        working-directory: android
+        working-directory: apps/android
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
           ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
@@ -140,7 +140,7 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Verify debug APK signature
-        working-directory: android
+        working-directory: apps/android
         run: |
           set -euo pipefail
           apk="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
@@ -156,7 +156,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: pixelfang-snake-maze-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: apps/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       - name: Build Play web assets and sync production AdMob units
@@ -184,8 +184,8 @@ jobs:
               exit 1
             fi
           done
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
-          cat >> android/app/build.gradle <<'EOF'
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > apps/android/app/upload-keystore.jks
+          cat >> apps/android/app/build.gradle <<'EOF'
 
           android {
               signingConfigs {
@@ -206,7 +206,7 @@ jobs:
 
       - name: Build signed Play AAB
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.buildPlayRelease }}
-        working-directory: android
+        working-directory: apps/android
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
         run: |
@@ -218,5 +218,5 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: pixelfang-snake-maze-play-aab
-          path: android/app/build/outputs/bundle/release/*.aab
+          path: apps/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
