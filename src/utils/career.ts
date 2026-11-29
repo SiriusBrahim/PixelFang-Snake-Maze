@@ -1,5 +1,6 @@
 import { STORAGE_KEYS, storage, getModeHighScore, setModeHighScore } from './storage.ts';
 import { GameOverData, GameMode } from '../types.ts';
+import { getTodayDateString } from './quests.ts';
 
 export interface DetailedCareerStats {
   totalGames: number;
