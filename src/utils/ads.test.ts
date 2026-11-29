@@ -117,6 +117,18 @@ describe('AdService Interstitial & Rewarded Logic', () => {
     expect(AD_CONFIG.thresholdChoices).toContain(service.getThreshold());
   });
 
+  it('preserves the reached counter and threshold when interstitial display fails', async () => {
+    await service.initialize();
+    service.setThreshold(3);
+    service.setGameCount(3);
+    admobMock.showInterstitial.mockRejectedValueOnce(new Error('ad display failed'));
+
+    await expect(service.maybeShowInterstitial()).resolves.toBe(false);
+
+    expect(service.getGameCount()).toBe(3);
+    expect(service.getThreshold()).toBe(3);
+  });
+
   it('does not show rewarded ad on web (strict no-op without fake rewards)', async () => {
     service = new AdService(() => false);
     let rewarded = false;
