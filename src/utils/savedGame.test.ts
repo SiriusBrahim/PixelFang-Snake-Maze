@@ -107,6 +107,8 @@ describe('parseSavedGameSnapshot', () => {
         mode: 'time_attack',
         foodType: 'golden',
         difficultyProfile: 'retro',
+        foodsSinceSpecial: 3,
+        specialFoodCooldownMs: 7400,
         timeRemainingMs: 18400,
         eventId: 17,
       },
@@ -136,6 +138,8 @@ describe('parseSavedGameSnapshot', () => {
     expect(restored?.state.direction).toBe('LEFT');
     expect(restored?.state.score).toBe(28);
     expect(restored?.state.timeRemainingMs).toBe(18400);
+    expect(restored?.state.foodsSinceSpecial).toBe(3);
+    expect(restored?.state.specialFoodCooldownMs).toBe(7400);
     expect(restored?.state.bonusFood).toEqual([5, 5]);
     expect(restored?.bonusRemainingMs).toBe(1700);
     expect(restored?.sessionStats?.sessionFoodEaten).toBe(14);
