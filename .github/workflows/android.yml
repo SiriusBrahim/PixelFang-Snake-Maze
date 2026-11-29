@@ -76,6 +76,17 @@ jobs:
             echo "::error::$manifest does not declare android:screenOrientation=\"portrait\""; exit 1; }
           echo "Portrait lock verified"
 
+      - name: Verify Android runtime permissions and version
+        run: |
+          set -euo pipefail
+          manifest='apps/android/app/src/main/AndroidManifest.xml'
+          grep -q 'android.permission.VIBRATE' "$manifest" || {
+            echo "::error::$manifest does not declare android.permission.VIBRATE"; exit 1; }
+          expected_version="$(node -p "require('./package.json').version")"
+          grep -q "versionName \"$expected_version\"" apps/android/app/build.gradle || {
+            echo "::error::Android versionName does not match package.json ($expected_version)"; exit 1; }
+          echo "Vibration permission and versionName verified: $expected_version"
+
       # Debug APKs are distributed for device testing and must be installable as
       # an update over the previous build. That requires the same signing key on
       # every run, so the key comes from persistent secrets. There is no silent
