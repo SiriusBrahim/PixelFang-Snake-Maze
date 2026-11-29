@@ -16,7 +16,7 @@ This checklist records reproducible acceptance steps. Automated checks are recor
 
 | Device scenario | Acceptance criterion | Status |
 |---|---|---|
-| Phone and tablet layouts, including cutouts | Top score/HUD and controls remain visible, safe-area insets are respected, and the game remains usable in portrait and landscape. | Pending device run |
+| Phone and tablet layouts, including cutouts | Top score/HUD and controls remain visible, safe-area insets are respected, and the native app remains locked to portrait. | Pending device run |
 | 60 Hz and 120 Hz displays | Snake speed and queued rapid turns remain consistent; valid quick turns are not dropped. | Pending device run |
 | Gameplay notices | A notice strip does not cover the score HUD and disappears after approximately five seconds. | Pending device run |
 | Maze editor | Save, select, and play a custom maze; the snake and food start on open cells and a reachable food path remains available after obstacles spawn. | Pending device run |
@@ -24,3 +24,8 @@ This checklist records reproducible acceptance steps. Automated checks are recor
 | Background, lock, and interruption | Music pauses when the app is backgrounded or locked and does not resume automatically; verify after a call/interruption. | Pending device run |
 | Offline launch and persistence | Launch offline, save/resume a game, and confirm mode, food type, difficulty profile, speed, and remaining timer are restored. | Pending device run |
 | Install and relaunch | Install the release candidate, inspect the launcher icon and splash, then relaunch and resume normally. | Debug APK installed/launched on SM-S918B (Android 17); visual assets and release candidate pending |
+
+
+## Android project layout
+
+The native Capacitor/Gradle project is maintained under `apps/android/`. Capacitor's `android.path`, AdMob/immersive configuration scripts, and GitHub Actions build/sign/artifact paths must all target this directory. The package ID must remain `com.aiwhishpers.snakemaze2026`. The standalone ad-free PWA is maintained in the separate SnakeMaze2026Web repository.
