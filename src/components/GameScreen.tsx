@@ -157,7 +157,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             obstacles={obstacles}
             food={food}
             bonusFood={bonusFood}
-            bonusRemainingMs={bonusRemainingMs}
             foodType={foodType}
             direction={direction}
             colors={colors}
@@ -187,7 +186,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                   />
                 </div>
                 <span className="text-[10px] font-bold font-mono-retro tracking-wider text-[#3A3F44] min-w-[42px] text-right">
-                  {lang === 'tr' ? 'BONUS' : 'BONUS'}
+                  BONUS
                 </span>
               </div>
             ) : (
