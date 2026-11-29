@@ -91,6 +91,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     mode === 'time_attack' ||
     timeRemainingMs !== undefined;
 
+  // Show what an active special food does before the player reaches it; after
+  // pickup, briefly replace that description with the actual reward/penalty.
+  const foodInfoType: FoodType | null =
+    foodEffect && foodEffect !== 'regular'
+      ? foodEffect
+      : foodType !== 'regular' && foodType !== 'bonus'
+        ? foodType
+        : null;
+  const foodInfoIsResult = Boolean(foodEffect && foodEffect !== 'regular');
+
   return (
     <div
       className={`pf-screen pf-game w-full h-full flex flex-col items-center justify-between p-2 sm:p-4 max-w-md mx-auto console-case ${
@@ -129,14 +139,17 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           </div>
         )}
       </div>
-      <div className="pf-game-hint relative z-10 h-5 flex items-center justify-center">
-        {foodEffect && foodEffect !== 'regular' ? (
-          <span className={`pf-food-effect pf-food-effect-${foodEffect} inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono-retro animate-pulse`}>
-            {foodEffect === 'golden' && <Star className="w-3 h-3" aria-hidden="true" />}
-            {foodEffect === 'ice' && <Snowflake className="w-3 h-3" aria-hidden="true" />}
-            {foodEffect === 'poison' && <Skull className="w-3 h-3" aria-hidden="true" />}
-            {foodEffect === 'mystery' && <Sparkles className="w-3 h-3" aria-hidden="true" />}
-            {t(lang, `food_${foodEffect}_effect`)}
+      <div className="pf-game-hint relative z-10 h-5 flex items-center justify-center" aria-live="polite">
+        {foodInfoType ? (
+          <span className={`pf-food-effect pf-food-effect-${foodInfoType} inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black font-mono-retro ${foodInfoIsResult ? 'is-result' : 'is-available'}`}>
+            {foodInfoType === 'golden' && <Star className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+            {foodInfoType === 'ice' && <Snowflake className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+            {foodInfoType === 'poison' && <Skull className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+            {foodInfoType === 'mystery' && <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+            {foodInfoType === 'bonus' && <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+            <span>{foodInfoIsResult
+              ? t(lang, `food_${foodInfoType}_effect`)
+              : `${t(lang, `food_${foodInfoType}`)} · ${t(lang, `food_${foodInfoType}_desc`)}`}</span>
           </span>
         ) : null}
       </div>
