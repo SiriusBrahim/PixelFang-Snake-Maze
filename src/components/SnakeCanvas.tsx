@@ -9,7 +9,6 @@ interface SnakeCanvasProps {
   obstacles: Point[];
   food: Point;
   bonusFood: Point | null;
-  bonusRemainingMs?: number;
   direction: Direction;
   colors: ThemeColors;
   visualTheme?: 'classic' | 'modern';
@@ -29,7 +28,6 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
   obstacles,
   food,
   bonusFood,
-  bonusRemainingMs = 5000,
   direction,
   colors,
   visualTheme = 'classic',
@@ -724,7 +722,6 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
     obstacles,
     food,
     bonusFood,
-    bonusRemainingMs,
     direction,
     colors,
     visualTheme,
