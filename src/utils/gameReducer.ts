@@ -5,6 +5,7 @@ import { applyFoodEffect } from './foodTypes.ts';
 import { getReachableCells, isPathAvailable } from './pathfinding.ts';
 import { DIFFICULTY_PROFILES, DifficultyProfile } from './difficultyManager.ts';
 import { isGameMode } from './gameSession.ts';
+import { isBonusSpawnScore } from './difficultyManager.ts';
 
 export interface GameEngineState {
   snake: Point[];
@@ -421,11 +422,9 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         }
 
         // Bonus Food only in modes with hasBonusFood === true.
-        const bonusInterval = difficulty.bonusSpawnInterval;
         const bonusFood =
           state.modeConfig.hasBonusFood &&
-          score > 0 &&
-          score % bonusInterval === 0
+          isBonusSpawnScore(score, state.difficultyProfile ?? 'modern')
             ? freeCells(snake, state.obstacles, [state.food], random, snake[0])
             : state.bonusFood;
 
