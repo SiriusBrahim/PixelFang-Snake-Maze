@@ -826,3 +826,130 @@
     height: 3.25rem !important;
   }
 }
+
+/* ==========================================================================
+   PIXELFANG 2027 — compact menu and glass-neon gameplay surfaces
+   Modern-only visual layer. Classic retains the LCD/pixel palette.
+   ========================================================================== */
+.pf-menu { isolation: isolate; }
+.pf-classic-corners { position:absolute; inset:0; z-index:1; pointer-events:none; }
+.theme-modern .pf-classic-corners, .theme-classic .pf-modern-ambient { display:none; }
+.theme-classic .pf-corner {
+  position:absolute; width:14px; height:14px;
+  background-image:linear-gradient(#3a3f44,#3a3f44),linear-gradient(#3a3f44,#3a3f44),linear-gradient(#3a3f44,#3a3f44);
+  background-size:14px 4px,4px 14px,5px 5px; background-repeat:no-repeat; opacity:.72;
+}
+.theme-classic .pf-corner-tl { top:8px; left:8px; background-position:0 0,0 0,7px 7px; }
+.theme-classic .pf-corner-tr { top:8px; right:8px; transform:scaleX(-1); background-position:0 0,0 0,7px 7px; }
+.theme-classic .pf-corner-bl { bottom:8px; left:8px; transform:scaleY(-1); background-position:0 0,0 0,7px 7px; }
+.theme-classic .pf-corner-br { bottom:8px; right:8px; transform:scale(-1); background-position:0 0,0 0,7px 7px; }
+
+/* Two-tone PIXEL / FANG wordmark and trophy score chip */
+.theme-modern .pf-brand-pixel { color:#f4fbff !important; }
+.theme-modern .pf-brand-fang { color:#a8f06a !important; filter:drop-shadow(0 0 9px rgb(168 240 106 / 45%)); }
+.theme-modern .pf-highscore {
+  padding:.28rem .7rem; border:1px solid rgb(85 214 194 / 34%); border-radius:999px;
+  background:rgb(16 28 38 / 82%); color:#e8f7f5 !important; box-shadow:0 5px 16px rgb(0 0 0 / 28%);
+}
+.theme-modern .pf-highscore-icon { color:#f9d65c !important; filter:drop-shadow(0 0 6px rgb(249 214 92 / 45%)); }
+
+/* Modern compact mode dropdown and action grid */
+.theme-modern .pf-mode-dropdown {
+  min-height:42px; border:1px solid rgb(85 214 194 / 38%) !important; border-radius:13px !important;
+  background:linear-gradient(160deg,#1a303c,#101d27) !important; color:#e9fffb !important;
+  box-shadow:inset 0 1px rgb(255 255 255 / 7%),0 5px 14px rgb(0 0 0 / 22%);
+}
+.theme-modern .pf-mode-dropdown option { background:#14232d; color:#e9fffb; }
+.theme-modern .pf-select-lead-icon, .theme-modern .pf-select-chevron { color:#72e8d5 !important; }
+.theme-modern .pf-menu .pf-action-primary {
+  min-height:50px; border:1px solid rgb(220 255 190 / 65%) !important; border-radius:17px !important;
+  background:linear-gradient(180deg,#c5ff87 0%,#9be95c 100%) !important; color:#101b10 !important;
+  letter-spacing:.07em; box-shadow:0 0 22px rgb(168 240 106 / 28%),inset 0 2px rgb(255 255 255 / 55%);
+}
+.theme-modern .pf-secondary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem !important; }
+.theme-modern .pf-pill-btn {
+  min-width:0; min-height:42px; padding:.45rem .55rem !important; border:1px solid rgb(85 214 194 / 30%) !important;
+  border-radius:999px !important; background:linear-gradient(180deg,#1a2d39,#101c26) !important;
+  color:#e7f7f4 !important; font-size:.72rem !important; letter-spacing:.015em;
+  box-shadow:0 4px 12px rgb(0 0 0 / 24%),inset 0 1px rgb(255 255 255 / 7%);
+}
+.theme-modern .pf-pill-continue .pf-pill-icon { color:#55d6c2 !important; }
+.theme-modern .pf-pill-career .pf-pill-icon { color:#a8f06a !important; }
+.theme-modern .pf-pill-editor .pf-pill-icon { color:#67e8f9 !important; }
+.theme-modern .pf-pill-settings .pf-pill-icon { color:#bef264 !important; }
+.theme-modern .pf-pill-btn:focus-visible, .theme-modern .pf-mode-dropdown:focus-visible { outline:2px solid #a8f06a; outline-offset:3px; }
+.theme-modern .pf-pill-disabled { opacity:.38 !important; }
+
+/* Three separated glass HUD capsules */
+.theme-modern .pf-game { gap:.35rem; }
+.theme-modern .pf-hud {
+  display:grid !important; grid-template-columns:38px minmax(0,1.15fr) minmax(0,.72fr) minmax(0,.9fr);
+  gap:.42rem !important; padding:.2rem 0 !important; border:0 !important; background:transparent !important;
+}
+.theme-modern .pf-hud-back, .theme-modern .pf-hud-capsule {
+  min-width:0; min-height:46px; border:1px solid rgb(85 214 194 / 34%) !important; border-radius:14px !important;
+  background:linear-gradient(165deg,rgb(29 49 62 / 96%),rgb(13 23 32 / 98%)) !important;
+  color:#effffc !important; box-shadow:0 5px 15px rgb(0 0 0 / 30%),inset 0 1px rgb(255 255 255 / 8%);
+}
+.theme-modern .pf-hud-back { width:38px; height:46px; padding:.45rem !important; }
+.theme-modern .pf-hud-eyebrow { color:#8eb8b8 !important; font-size:7px !important; }
+.theme-modern .pf-hud-score, .theme-modern .pf-hud-level-val { color:#f4fffc !important; font-variant-numeric:tabular-nums; }
+.theme-modern .pf-hud-score { font-size:clamp(1rem,4.5vw,1.3rem) !important; }
+.theme-modern .pf-hud-chip { border-color:rgb(85 214 194 / 34%) !important; background:linear-gradient(165deg,#1d313e,#0d1720) !important; color:#effffc !important; }
+.theme-modern .pf-hud-chip svg { color:#a8f06a !important; }
+.theme-modern .pf-hud-urgent { border-color:rgb(255 115 115 / 65%) !important; color:#ffaaaa !important; }
+.theme-modern .pf-game-hint { min-height:18px; }
+.theme-modern .pf-food-hint { background:rgb(85 214 194 / 13%); border:1px solid rgb(85 214 194 / 35%); color:#a9f4e8; }
+
+/* Neon playfield frame and soft lower energy glow */
+.theme-modern .pf-playfield::after {
+  position:absolute; z-index:-1; inset:auto -12% -2.5rem; height:5rem; content:""; pointer-events:none;
+  background:radial-gradient(ellipse at center,rgb(85 214 194 / 17%),transparent 70%);
+}
+.theme-modern .pf-board-frame {
+  padding:4px !important; border:2px solid #55d6c2 !important; border-radius:20px !important;
+  background:#0b1821 !important; box-shadow:0 0 22px rgb(85 214 194 / 30%),inset 0 0 12px rgb(85 214 194 / 17%) !important;
+}
+.theme-modern .pf-board-frame canvas { border:0 !important; border-radius:15px !important; }
+.theme-modern .pf-status-strip {
+  border:1px solid rgb(85 214 194 / 30%) !important; border-radius:12px !important;
+  background:linear-gradient(160deg,#172b36,#101c25) !important; color:#eafffb !important;
+}
+
+/* Circular glass/neon D-pad, without changing control handlers or haptics */
+.theme-modern .pf-controls-dock { background:radial-gradient(ellipse at 50% 100%,rgb(85 214 194 / 12%),transparent 70%); }
+.theme-modern .pf-dpad > button {
+  border:1.5px solid rgb(85 214 194 / 48%) !important; border-radius:50% !important;
+  background:radial-gradient(circle at 35% 25%,#2a4656,#101e29 78%) !important; color:#eafffb !important;
+  box-shadow:0 7px 18px rgb(0 0 0 / 38%),0 0 13px rgb(85 214 194 / 18%),inset 0 1px rgb(255 255 255 / 18%) !important;
+}
+.theme-modern .pf-dpad > button:active { border-color:#a8f06a !important; box-shadow:0 0 18px rgb(168 240 106 / 42%) !important; }
+
+/* Language control in Settings */
+.theme-modern .pf-language-setting { border-color:var(--pf-border); background:var(--pf-panel); color:var(--pf-text); }
+.theme-modern .pf-language-setting button { border-color:var(--pf-border); background:var(--pf-panel-raised); color:var(--pf-text); }
+.theme-modern .pf-language-setting button.pf-language-active { border-color:var(--pf-accent); background:rgb(85 214 194 / 13%); color:#dffff8; }
+.theme-classic .pf-language-setting button.pf-language-active { border-color:#3a3f44; background:#b5e2c8; }
+.pf-language-setting button:disabled { opacity:1; cursor:default; }
+
+/* Keep the complete menu reachable on short displays. */
+@media (max-height:720px) {
+  .pf-menu { gap:.15rem; }
+  .pf-menu .pf-brand { padding-top:.1rem; padding-bottom:.1rem; }
+  .pf-menu .pf-brand > h1 svg { width:2.8rem; height:2.8rem; }
+  .pf-menu .pf-highscore { margin-top:.15rem; font-size:.78rem; }
+  .pf-menu .pf-menu-actions { gap:.3rem; }
+  .pf-menu .pf-menu-actions .menu-button { min-height:39px; padding-block:.35rem; font-size:.9rem; }
+  .pf-menu .pf-mode-dropdown { min-height:36px; padding-block:.25rem; font-size:.72rem; }
+  .pf-menu .pf-footer button, .pf-menu .pf-footer a { padding-block:.3rem; }
+}
+@media (max-height:600px) {
+  .pf-menu .pf-brand > h1 svg { width:2.2rem; height:2.2rem; }
+  .pf-menu .pf-brand > h1 .pf-brand-wordmark { font-size:1.1rem; }
+  .pf-menu .pf-highscore { display:none; }
+}
+@media (max-width:350px) {
+  .theme-modern .pf-hud { grid-template-columns:34px minmax(0,1fr) minmax(0,.65fr) minmax(0,.82fr); gap:.25rem !important; }
+  .theme-modern .pf-hud-capsule { border-radius:11px !important; padding-inline:.2rem !important; }
+  .theme-modern .pf-hud-score { font-size:.95rem !important; }
+}
