@@ -16,7 +16,6 @@ interface MenuScreenProps {
   onSelectMode: (mode: GameMode) => void;
   selectedCustomMazeId?: string;
   onSelectCustomMaze?: (mazeId: string) => void;
-  onToggleLang?: () => void; // Ayarlar modalına taşındığı için opsiyonel bırakıldı
   onNewGame: () => void;
   onResume: () => void;
   onCareer: () => void;
