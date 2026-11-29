@@ -3,6 +3,7 @@ import {
   GameOverTransition,
   isTerminalGameEvent,
   runGameOverStages,
+  shouldPauseForBackground,
 } from './gameOverTransition.ts';
 
 describe('isTerminalGameEvent', () => {
@@ -18,6 +19,15 @@ describe('isTerminalGameEvent', () => {
     expect(isTerminalGameEvent({ type: 'bonus-food' })).toBe(false);
     expect(isTerminalGameEvent(null)).toBe(false);
     expect(isTerminalGameEvent(undefined)).toBe(false);
+  });
+});
+
+describe('shouldPauseForBackground', () => {
+  it('allows background pause only while a game is active and non-terminal', () => {
+    expect(shouldPauseForBackground('game', false)).toBe(true);
+    expect(shouldPauseForBackground('game', true)).toBe(false);
+    expect(shouldPauseForBackground('game_over', false)).toBe(false);
+    expect(shouldPauseForBackground('pause', false)).toBe(false);
   });
 });
 
