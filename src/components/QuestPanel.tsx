@@ -11,7 +11,7 @@ interface QuestPanelProps {
 
 export const QuestPanel: React.FC<QuestPanelProps> = ({ quests, lang }) => {
   return (
-    <div className="w-full space-y-2 mt-4">
+    <div className="pf-quest-panel w-full space-y-2 mt-4">
       <div className="flex items-center justify-between text-xs font-bold font-mono-retro text-[#3A3F44]/90 px-1">
         <div className="flex items-center gap-1.5">
           <Calendar className="w-3.5 h-3.5 text-[#3A3F44]" />
@@ -29,9 +29,9 @@ export const QuestPanel: React.FC<QuestPanelProps> = ({ quests, lang }) => {
           return (
             <div
               key={q.id}
-              className={`p-2.5 rounded-lg border text-xs font-mono-retro transition-all ${
+              className={`pf-quest-item p-2.5 rounded-lg border text-xs font-mono-retro transition-all ${
                 q.completed
-                  ? 'bg-[#C8E6C9] border-[#2E7D32]/30 text-black'
+                  ? 'is-complete bg-[#C8E6C9] border-[#2E7D32]/30 text-black'
                   : 'bg-white/40 border-[#3A3F44]/20 text-[#3A3F44]'
               }`}
             >

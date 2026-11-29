@@ -39,7 +39,7 @@ export const ModeSelect: React.FC<ModeSelectProps> = ({
   };
 
   return (
-    <div className="pf-mode-select w-full max-w-xs space-y-1 mb-3">
+    <div className="pf-mode-select w-full max-w-xs space-y-1 mb-1 sm:mb-3">
       <div className="pf-section-label text-[11px] font-bold font-mono-retro tracking-wider text-[#3A3F44]/80 text-center uppercase">
         {lang === 'tr' ? 'OYUN MODU' : 'GAME MODE'}
       </div>

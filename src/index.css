@@ -533,3 +533,296 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ==========================================================================
+   PR #7 consistency pass
+   One place for the surfaces that the first Modern pass could not reach:
+   menu density on short screens, special-food feedback, quests, the maze
+   editor and semantic (danger/warning/success) colours.
+   ========================================================================== */
+
+/* --- Game Over / Pause: content can never be clipped ---------------------- */
+.pf-gameover,
+.pf-pause {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* --- Menu density ---------------------------------------------------------
+   The menu previously needed scrolling on 360x640 class screens because the
+   buttons kept their desktop padding. Height-based density keeps every action
+   on one screen without changing the layout language. */
+@media (max-height: 820px) {
+  .pf-menu {
+    padding-block: 0.45rem;
+    gap: 0.15rem;
+  }
+  .pf-menu .pf-brand {
+    padding-block: 0;
+    gap: 0.35rem;
+  }
+  .pf-menu .pf-brand svg {
+    width: 3.1rem;
+    height: 3.1rem;
+  }
+  .pf-menu .pf-brand .font-black {
+    font-size: 1.3rem;
+    letter-spacing: 0.12em;
+  }
+  .pf-menu .pf-brand .font-bold {
+    margin-top: 0.15rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+  }
+  .pf-menu .pf-highscore {
+    margin-top: 0.2rem;
+    font-size: 0.82rem;
+  }
+  .pf-menu .pf-menu-actions {
+    gap: 0.35rem;
+  }
+  .pf-menu .menu-button {
+    min-height: 42px;
+    padding: 0.45rem 1rem;
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+  .pf-menu .pf-mode-tile {
+    min-height: 46px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+  }
+  .pf-menu .pf-footer span {
+    margin-bottom: 0.15rem;
+  }
+  .pf-menu .pf-footer button,
+  .pf-menu .pf-footer a {
+    padding-block: 0.35rem;
+  }
+}
+
+/* --- Special food feedback ------------------------------------------------
+   Each food type gets its own readable chip. Classic keeps LCD-safe colours;
+   Modern uses the neon accents of the 2027 palette. */
+.pf-food-effect {
+  background: #3a3f44;
+  color: #c7f0d8;
+  border: 1px solid transparent;
+}
+.pf-food-effect-golden {
+  background: #f3c51b;
+  color: #2a2200;
+  border-color: #8a6b00;
+}
+.pf-food-effect-ice {
+  background: #0097a7;
+  color: #e8fbff;
+  border-color: #00606b;
+}
+.pf-food-effect-poison {
+  background: #6a1b9a;
+  color: #f6e8ff;
+  border-color: #4a148c;
+}
+.pf-food-effect-mystery {
+  background: #e65100;
+  color: #fff3e0;
+  border-color: #bf360c;
+}
+.theme-modern .pf-food-effect {
+  background: var(--pf-panel-raised);
+  color: var(--pf-text);
+  border-color: var(--pf-border);
+}
+.theme-modern .pf-food-effect-golden {
+  background: rgb(249 214 92 / 16%);
+  color: #f9d65c;
+  border-color: rgb(249 214 92 / 45%);
+}
+.theme-modern .pf-food-effect-ice {
+  background: rgb(0 229 255 / 14%);
+  color: #8ef3ff;
+  border-color: rgb(0 229 255 / 40%);
+}
+.theme-modern .pf-food-effect-poison {
+  background: rgb(198 120 255 / 16%);
+  color: #d9b3ff;
+  border-color: rgb(198 120 255 / 40%);
+}
+.theme-modern .pf-food-effect-mystery {
+  background: rgb(255 152 0 / 16%);
+  color: #ffc078;
+  border-color: rgb(255 152 0 / 42%);
+}
+
+/* --- Semantic colours (danger / warning / success) ------------------------
+   Legacy markup used LCD-era greys and reds that lose contrast on graphite. */
+.theme-modern {
+  --pf-danger: #ff9b9b;
+  --pf-warning: #f2c14e;
+  --pf-success: #6ee7b7;
+}
+.theme-modern [class*="text-red-"] {
+  color: var(--pf-danger) !important;
+}
+.theme-modern [class*="text-amber-"] {
+  color: var(--pf-warning) !important;
+}
+.theme-modern .pf-gameover h2.text-red-600 {
+  color: #f87171 !important;
+}
+.theme-modern .pf-gameover h2.text-amber-600 {
+  color: var(--pf-warning) !important;
+}
+
+/* --- Daily quests --------------------------------------------------------- */
+.theme-modern .pf-quest-panel {
+  color: var(--pf-muted);
+}
+.theme-modern .pf-quest-item {
+  border-color: var(--pf-border) !important;
+  background: var(--pf-panel) !important;
+  color: var(--pf-text) !important;
+}
+.theme-modern .pf-quest-item.is-complete {
+  border-color: rgb(110 231 183 / 35%) !important;
+  background: rgb(110 231 183 / 9%) !important;
+  color: #d9ffee !important;
+}
+.theme-modern .pf-quest-item [class*="bg-[#2E7D32]"] {
+  background-color: var(--pf-success) !important;
+}
+.theme-modern .pf-quest-item [class*="text-[#2E7D32]"] {
+  color: var(--pf-success) !important;
+}
+
+/* --- Maze editor --------------------------------------------------------- */
+.theme-modern .pf-maze-editor {
+  padding-top: max(0.85rem, env(safe-area-inset-top));
+  padding-inline: clamp(0.65rem, 3.5vw, 1.1rem);
+  color: var(--pf-text);
+}
+.theme-modern .pf-editor-grid {
+  border-color: var(--pf-border) !important;
+  background: var(--pf-board) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 30%), inset 0 1px rgb(255 255 255 / 5%) !important;
+}
+.theme-modern .pf-editor-grid > button:hover {
+  background: rgb(85 214 194 / 18%) !important;
+}
+
+/* --- Toast ---------------------------------------------------------------- */
+.theme-modern .pf-toast {
+  border-color: rgb(85 214 194 / 45%) !important;
+  background: linear-gradient(150deg, #17262f, #0d171d) !important;
+  color: var(--pf-text) !important;
+}
+
+/* Short phones (360x640 with a resumable session and below): one more density
+   step so the whole menu — modes, every action and the support block — fits
+   without scrolling. */
+@media (max-height: 680px) {
+  .pf-menu {
+    padding-block: 0.35rem;
+    gap: 0.1rem;
+  }
+  .pf-menu .pf-brand {
+    gap: 0.25rem;
+    padding-block: 0;
+  }
+  .pf-menu .pf-brand svg {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .pf-menu .pf-brand .font-black {
+    font-size: 1.15rem;
+    letter-spacing: 0.1em;
+  }
+  .pf-menu .pf-brand .font-bold {
+    margin-top: 0.1rem;
+    font-size: 0.62rem;
+  }
+  .pf-menu .pf-highscore {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+  }
+  .pf-menu .pf-mode-select {
+    gap: 0.15rem;
+  }
+  .pf-menu .pf-mode-select .grid {
+    gap: 0.25rem;
+  }
+  .pf-menu .pf-mode-tile {
+    min-height: 40px;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.7rem;
+  }
+  .pf-menu .pf-mode-select select {
+    min-height: 34px;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.7rem;
+  }
+  .pf-menu .pf-section-label {
+    font-size: 0.6rem;
+  }
+  .pf-menu .pf-menu-actions {
+    gap: 0.25rem;
+  }
+  .pf-menu .menu-button {
+    min-height: 40px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.95rem;
+  }
+  .pf-menu .pf-footer {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .pf-menu .pf-footer span {
+    margin-bottom: 0;
+    font-size: 0.6rem;
+  }
+  .pf-menu .pf-footer button,
+  .pf-menu .pf-footer a {
+    padding-block: 0.3rem;
+    font-size: 0.68rem;
+  }
+
+  /* Removes the 3px of clipped control padding measured at 360x640. The
+     Modern panel rule has a higher specificity, so it is matched explicitly. */
+  .pf-game > div:last-child,
+  .theme-modern .console-case > div:last-child {
+    padding-block: 0.25rem;
+  }
+}
+
+/* Very short devices (320x480 - 320x568). Brand subtitle, section label and
+   support description are decorative; the actions stay reachable. */
+@media (max-height: 600px) {
+  .pf-menu .pf-brand svg {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .pf-menu .pf-brand .font-bold,
+  .pf-menu .pf-section-label,
+  .pf-menu .pf-footer span {
+    display: none;
+  }
+}
+
+/* Alternative (D-pad) controls are taller than the 2-button layout. On short
+   phones the board is capped and the pad is scaled down so the bottom arrow is
+   never clipped by the fixed-height game screen. */
+@media (max-height: 700px) {
+  .pf-game--dpad .pf-board-frame {
+    max-width: 300px;
+  }
+  .pf-dpad {
+    width: 9.5rem !important;
+    height: 9.5rem !important;
+  }
+  .pf-dpad > button {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+  }
+}

@@ -13,10 +13,27 @@ import {
   GameMode,
   FoodType,
 } from './types.ts';
+import { GameLogic } from './constants/gameConstants.ts';
 import {
-  GameLogic,
-  DefaultColors,
-} from './constants/gameConstants.ts';
+  clearCustomColorOverrides,
+  hasCustomColors,
+  persistCustomColorOverrides,
+  readCustomColorOverrides,
+  resolveThemeColors,
+  type CustomColorOverrides,
+  type UiTheme,
+} from './utils/themeColors.ts';
+import {
+  GameOverTransition,
+  runGameOverStages,
+  type GameOutcome,
+} from './utils/gameOverTransition.ts';
+import {
+  gameOverMark,
+  gameOverMeasure,
+  logGameOverDiagnostics,
+  nowMs,
+} from './utils/diagnostics.ts';
 import { MenuScreen } from './components/MenuScreen.tsx';
 import { GameScreen } from './components/GameScreen.tsx';
 import { PauseScreen } from './components/PauseScreen.tsx';
@@ -31,7 +48,7 @@ import { DIFFICULTY_PROFILES } from './utils/difficultyManager.ts';
 import { particleSystem } from './utils/particles.ts';
 import { careerManager } from './utils/career.ts';
 import { questManager } from './utils/quests.ts';
-import { vibrate } from './utils/haptics.ts';
+import { setVibrationEnabled as persistVibrationEnabled, vibrate } from './utils/haptics.ts';
 import { t } from './utils/translations.ts';
 import { flushStorage, STORAGE_KEYS, storage, getModeHighScore, setModeHighScore } from './utils/storage.ts';
 import { createInitialGameState, gameReducer } from './utils/gameReducer.ts';
@@ -46,11 +63,6 @@ import { adService } from './utils/ads.ts';
 import confetti from 'canvas-confetti';
 
 type Screen = 'menu' | 'game' | 'pause' | 'game_over' | 'maze_editor';
-type UiTheme = 'classic' | 'modern';
-const UI_THEME_COLORS: Record<UiTheme, ThemeColors> = {
-  classic: { snakeHead: '#555555', snakeBody: '#202820', food: '#D32F2F', map: '#C7F0D8', obstacle: '#3A3F44', bonusOuter: '#FFD700', bonusInner: '#E91E63', grid: '#A2C5B1', particle: '#2E7D32' },
-  modern: { snakeHead: '#75F3C5', snakeBody: '#16A085', food: '#FF6B8A', map: '#101A20', obstacle: '#33434B', bonusOuter: '#F9D65C', bonusInner: '#7C5CFF', grid: '#263A42', particle: '#55E6C1' },
-};
 
 export const App: React.FC = () => {
   const [uiTheme, setUiTheme] = useState<UiTheme>(() =>
@@ -109,21 +121,17 @@ export const App: React.FC = () => {
       : 'classic';
   });
 
-  const [colors, setColors] = useState<ThemeColors>(() => {
-    return {
-      snakeHead: storage.getItem(STORAGE_KEYS.customSnakeHeadColor) || DefaultColors.snakeHead,
-      snakeBody: storage.getItem(STORAGE_KEYS.customSnakeBodyColor) || DefaultColors.snakeBody,
-      food: storage.getItem(STORAGE_KEYS.customFoodColor) || DefaultColors.food,
-      map: storage.getItem(STORAGE_KEYS.customMapColor) || DefaultColors.map,
-      obstacle: DefaultColors.obstacle,
-      bonusOuter: DefaultColors.bonusOuter,
-      bonusInner: DefaultColors.bonusInner,
-      grid: DefaultColors.grid,
-      particle: DefaultColors.particle,
-    };
-  });
+  // Custom colours are stored as overrides on top of the selected UI theme, so
+  // switching Classic/Modern still restyles a board the player customised.
+  const [customColors, setCustomColors] = useState<CustomColorOverrides>(() =>
+    readCustomColorOverrides((key) => storage.getItem(key))
+  );
 
-  const renderedColors = UI_THEME_COLORS[uiTheme];
+  const renderedColors = useMemo(
+    () => resolveThemeColors(uiTheme, customColors),
+    [uiTheme, customColors]
+  );
+  const canResetColors = useMemo(() => hasCustomColors(customColors), [customColors]);
 
   const [bonusRemainingMs, setBonusRemainingMs] = useState<number>(0);
 
@@ -132,11 +140,15 @@ export const App: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage[]>([]);
   const [foodEffect, setFoodEffect] = useState<FoodType | null>(null);
-  const [foodEffectDirection, setFoodEffectDirection] = useState<Direction | null>(null);
+  // A game can unlock several achievements and quests at once. Keep a short
+  // queue instead of replacing the visible toast, so the player sees each one.
   const enqueueToast = useCallback((message: ToastMessage) => {
-    setToast([message]);
+    setToast((current) => [
+      ...current.filter((item) => item.id !== message.id),
+      message,
+    ].slice(-3));
   }, []);
-  const dismissToast = useCallback(() => setToast([]), []);
+  const dismissToast = useCallback(() => setToast((current) => current.slice(1)), []);
   const handleAchievementUnlocked = useCallback((unlockedAch: AchievementItem) => {
     soundManager.playBonusEat();
     enqueueToast({
@@ -211,10 +223,10 @@ export const App: React.FC = () => {
   const directionsUsedRef = useRef<Set<Direction>>(new Set(['UP']));
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const processedGameEventRef = useRef(0);
-  const finishGameStartedRef = useRef(false);
-  // Bumped for every new game so deferred post-game work from an older session
-  // can never mutate the fresh one.
-  const gameSessionIdRef = useRef(0);
+  // One-shot terminal guard: the interval, the visibility handler and deferred
+  // timers can all observe the same death, but Game Over is entered once.
+  const gameOverTransitionRef = useRef<GameOverTransition>(new GameOverTransition());
+  const gameLoopIntervalRef = useRef<number | null>(null);
   const postGameTimeoutRef = useRef<number | null>(null);
   const lastCheckpointAtRef = useRef(0);
 
@@ -264,13 +276,16 @@ export const App: React.FC = () => {
     });
   };
 
-  // Color updates
+  // Color updates: the whole palette is persisted so presets survive a restart.
   const handleUpdateColors = (newColors: ThemeColors) => {
-    setColors(newColors);
-    storage.setItem(STORAGE_KEYS.customSnakeHeadColor, newColors.snakeHead);
-    storage.setItem(STORAGE_KEYS.customSnakeBodyColor, newColors.snakeBody);
-    storage.setItem(STORAGE_KEYS.customFoodColor, newColors.food);
-    storage.setItem(STORAGE_KEYS.customMapColor, newColors.map);
+    setCustomColors({ ...newColors });
+    persistCustomColorOverrides(newColors, (key, value) => storage.setItem(key, value));
+  };
+
+  // Back to the active theme's own palette.
+  const handleResetColors = () => {
+    setCustomColors({});
+    clearCustomColorOverrides((key) => storage.removeItem(key));
   };
 
   // Control mode
@@ -281,7 +296,9 @@ export const App: React.FC = () => {
 
   const handleToggleVibration = (enabled: boolean) => {
     setVibrationEnabled(enabled);
-    storage.setItem(STORAGE_KEYS.vibrationEnabled, String(enabled));
+    // The haptics module caches the flag at import time. Without this call the
+    // switch never reached vibrate() and every haptic stayed enabled.
+    persistVibrationEnabled(enabled);
   };
 
   const handleSelectDifficultyProfile = (profile: DifficultyProfile) => {
@@ -464,8 +481,11 @@ export const App: React.FC = () => {
       selectedMode,
       selectedCustomMazeId
     );
-    finishGameStartedRef.current = false;
-    gameSessionIdRef.current += 1;
+    gameOverTransitionRef.current.startSession();
+    if (gameLoopIntervalRef.current !== null) {
+      window.clearInterval(gameLoopIntervalRef.current);
+      gameLoopIntervalRef.current = null;
+    }
     if (postGameTimeoutRef.current !== null) {
       window.clearTimeout(postGameTimeoutRef.current);
       postGameTimeoutRef.current = null;
@@ -503,7 +523,6 @@ export const App: React.FC = () => {
     foodTypeCountsRef.current = { golden: 0, ice: 0, poison: 0, mystery: 0 };
     longestSnakeRef.current = initialSnake.length;
     setFoodEffect(null);
-    setFoodEffectDirection(null);
     inputControllerRef.current.setCurrentDirection('UP');
     inputControllerRef.current.setPendingDirections([]);
 
@@ -551,7 +570,7 @@ export const App: React.FC = () => {
   const resumeSavedGame = () => {
     void soundManager.unlockAudio();
     soundManager.playButtonClick();
-    finishGameStartedRef.current = false;
+    gameOverTransitionRef.current.startSession();
     if (restoreGameState()) {
       setScreen('game');
       if (gameStartTimeRef.current <= 0) gameStartTimeRef.current = currentTimeMs();
@@ -576,51 +595,55 @@ export const App: React.FC = () => {
   }, [countdown]);
 
   // Finish Game (Game Over)
+  //
+  // Exactly one terminal transition per session, in a fixed order:
+  //   1. claim the transition and stop the game loop synchronously,
+  //   2. flip the screen so React paints Game Over immediately,
+  //   3. run analytics/plugin/storage side effects afterwards, each isolated,
+  //      so no failure can block or replace the Game Over screen.
   const finishGame = useCallback((
     diedToOwnTail: boolean,
     finalScore = score,
-    outcome: 'lost' | 'won' | 'time_up' = 'lost'
+    outcome: GameOutcome = 'lost'
   ) => {
-    // Lock the terminal transition immediately. Post-game analytics, storage,
-    // achievements and ad callbacks must never prevent the Game Over screen.
-    if (finishGameStartedRef.current) return;
-    finishGameStartedRef.current = true;
-    const sessionId = gameSessionIdRef.current;
+    const transition = gameOverTransitionRef.current;
+    const ticket = transition.begin();
+    if (!ticket) {
+      if (import.meta.env.DEV) {
+        console.warn('[Pixelfang] Duplicate terminal event ignored; Game Over already shown.');
+      }
+      return;
+    }
+
+    const syncStartedAt = nowMs();
+    gameOverMark('trigger');
+
+    // 1. No TICK may be dispatched once Game Over is requested. Clearing the
+    //    interval here (instead of waiting for the effect cleanup after the
+    //    commit) removes the window where a dead snake keeps moving.
+    if (gameLoopIntervalRef.current !== null) {
+      window.clearInterval(gameLoopIntervalRef.current);
+      gameLoopIntervalRef.current = null;
+    }
+    if (bonusTimeoutRef.current !== null) {
+      window.clearTimeout(bonusTimeoutRef.current);
+      bonusTimeoutRef.current = null;
+    }
+    bonusRemainingRef.current = 0;
+    gameOverMark('loop-stopped');
+
+    // 2. Terminal screen state only. Game Over renders from the score, the
+    //    outcome and the rank; nothing below is needed for its first paint.
+    setCountdown(null);
+    setBonusRemainingMs(0);
     setGameOutcome(outcome);
     setIsNewHighScore(false);
-    setCountdown(null);
     setScreen('game_over');
+    gameOverMark('screen-requested');
 
-    // Defer non-essential work until React has had a chance to render Game Over.
-    postGameTimeoutRef.current = window.setTimeout(() => {
-      postGameTimeoutRef.current = null;
-      // A restart creates a new session; stale bookkeeping must not touch it.
-      if (gameSessionIdRef.current !== sessionId) return;
-      try {
-        // Audio, haptics and ads are third-party surfaces. Each failure is
-        // contained so the already-visible Game Over screen stays interactive.
-        try {
-          if (outcome === 'time_up') {
-            vibrate(100);
-          } else {
-            soundManager.playCrash();
-            vibrate(400);
-          }
-        } catch (error) {
-          console.warn('Post-game audio/haptic feedback failed:', error);
-        }
-        try {
-          clearSavedGame();
-        } catch (error) {
-          console.warn('Unable to clear the checkpoint after game over:', error);
-        }
-        try {
-          adService.onGameFinished();
-        } catch (error) {
-          console.warn('Post-game ad bookkeeping failed:', error);
-        }
-
-        const sessionDurationSeconds = Math.max(
+    // Snapshot the finished session. Deferred work reads this snapshot, never
+    // live state, so a restart cannot mix two games together.
+    const sessionDurationSeconds = Math.max(
       1,
       Math.floor((currentTimeMs() - gameStartTimeRef.current) / 1000)
     );
@@ -629,25 +652,6 @@ export const App: React.FC = () => {
     const finalHigh = Math.max(finalScore, currentHigh);
     const finalTotalFood = totalFood + sessionFoodEatenRef.current;
     const finalTotalTime = totalPlayTime + sessionDurationSeconds;
-
-    // Save per-mode high score (FR-13-R)
-    setModeHighScore(selectedMode, finalHigh);
-    storage.setItem(STORAGE_KEYS.totalFood, String(finalTotalFood));
-    storage.setItem(STORAGE_KEYS.totalPlayTime, String(finalTotalTime));
-
-    setHighScore(finalHigh);
-    setTotalFood(finalTotalFood);
-    setTotalPlayTime(finalTotalTime);
-    setIsNewHighScore(isNewHigh && finalScore > 0);
-    setGameOutcome(outcome);
-
-    if (isNewHigh && finalScore > 0) {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-      });
-    }
 
     const gameOverData: GameOverData = {
       score: finalScore,
@@ -690,34 +694,107 @@ export const App: React.FC = () => {
       longestSnakeThisGame: longestSnakeRef.current,
     };
 
-    achievementsManager.checkAchievements(fullGameData, handleAchievementUnlocked);
+    const syncTransitionMs = gameOverMeasure('sync-transition', syncStartedAt);
 
-    // Record in CareerManager with extended analytics (FR-17-R)
-    const level = DIFFICULTY_PROFILES[difficultyProfile].getLevel(finalScore);
-    const activeTheme = storage.getItem(STORAGE_KEYS.customMapColor) ? 'Custom' : 'Nokia 3310 (Original)';
-    careerManager.recordSession(
-      gameOverData,
-      sessionDurationSeconds,
-      longestSnakeRef.current,
-      level,
-      activeTheme,
-      bonusFoodEatenRef.current
-    );
+    // 3. Post-game work. Each stage is independent: a failing plugin, ad call
+    //    or storage write is logged and the remaining stages still run.
+    postGameTimeoutRef.current = window.setTimeout(() => {
+      postGameTimeoutRef.current = null;
+      // A restart bumps the session id: stale work must never touch it.
+      if (!gameOverTransitionRef.current.isCurrent(ticket)) return;
 
-    // Process daily quests (FR-15)
-    questManager.processGameSession(gameOverData, (unlockedQuest) => {
-      soundManager.playBonusEat();
-      enqueueToast({
-        id: unlockedQuest.id,
-        type: 'achievement',
-        title: lang === 'tr' ? 'Görev Tamamlandı!' : 'Quest Completed!',
-        message: t(lang, unlockedQuest.titleKey),
+      gameOverMark('side-effects-start');
+      const sideEffectsStartedAt = nowMs();
+      const stageResults = runGameOverStages(
+        [
+          {
+            name: 'feedback',
+            run: () => {
+              if (outcome === 'time_up') {
+                vibrate(100);
+              } else {
+                soundManager.playCrash();
+                vibrate(400);
+              }
+            },
+          },
+          { name: 'checkpoint', run: () => clearSavedGame() },
+          { name: 'ads', run: () => adService.onGameFinished() },
+          {
+            name: 'stats',
+            run: () => {
+              setModeHighScore(selectedMode, finalHigh);
+              storage.setItem(STORAGE_KEYS.totalFood, String(finalTotalFood));
+              storage.setItem(STORAGE_KEYS.totalPlayTime, String(finalTotalTime));
+              setHighScore(finalHigh);
+              setTotalFood(finalTotalFood);
+              setTotalPlayTime(finalTotalTime);
+              setIsNewHighScore(isNewHigh && finalScore > 0);
+            },
+          },
+          {
+            name: 'achievements',
+            run: () => achievementsManager.checkAchievements(
+              fullGameData,
+              handleAchievementUnlocked
+            ),
+          },
+          {
+            name: 'career',
+            run: () => {
+              const level = DIFFICULTY_PROFILES[difficultyProfile].getLevel(finalScore);
+              const activeTheme = storage.getItem(STORAGE_KEYS.customMapColor)
+                ? 'Custom'
+                : 'Nokia 3310 (Original)';
+              careerManager.recordSession(
+                gameOverData,
+                sessionDurationSeconds,
+                longestSnakeRef.current,
+                level,
+                activeTheme,
+                bonusFoodEatenRef.current
+              );
+            },
+          },
+          {
+            name: 'quests',
+            run: () => questManager.processGameSession(gameOverData, (unlockedQuest) => {
+              soundManager.playBonusEat();
+              enqueueToast({
+                id: unlockedQuest.id,
+                type: 'achievement',
+                title: lang === 'tr' ? 'Görev Tamamlandı!' : 'Quest Completed!',
+                message: t(lang, unlockedQuest.titleKey),
+              });
+            }),
+          },
+          {
+            name: 'celebration',
+            run: () => {
+              if (isNewHigh && finalScore > 0) {
+                confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+              }
+            },
+          },
+        ],
+        (stage, error) => {
+          console.warn(
+            `Post-game stage "${stage}" failed; Game Over remains available:`,
+            error
+          );
+        }
+      );
+      const sideEffectsMs = gameOverMeasure('side-effects', sideEffectsStartedAt);
+      logGameOverDiagnostics('Game Over transition complete', {
+        score: finalScore,
+        outcome,
+        syncTransitionMs: Math.round(syncTransitionMs * 10) / 10,
+        sideEffectsMs: Math.round(sideEffectsMs * 10) / 10,
+        stages: stageResults.map(
+          (result) =>
+            `${result.name}:${result.durationMs.toFixed(1)}ms${result.error ? ' (failed)' : ''}`
+        ),
       });
-    });
-
-      } catch (error) {
-        console.error('Post-game processing failed; Game Over remains available:', error);
-      }
     }, 0);
   }, [
     clearSavedGame,
@@ -730,6 +807,12 @@ export const App: React.FC = () => {
     enqueueToast,
     lang,
   ]);
+
+  // Dev-only: mark when the Game Over screen has actually been painted, so the
+  // trigger → paint gap is readable from a performance profile.
+  useEffect(() => {
+    if (screen === 'game_over') gameOverMark('rendered');
+  }, [screen]);
 
   useEffect(() => () => {
     if (postGameTimeoutRef.current !== null) {
@@ -748,11 +831,14 @@ export const App: React.FC = () => {
     if (event.wallHit) wallHitRef.current = true;
     if (event.narrowPass) {
       mazePassesRef.current += 1;
-      particleSystem.triggerNarrowPassSparks(snake[0], 20, colors.particle || colors.snakeHead);
+      particleSystem.triggerNarrowPassSparks(
+        snake[0],
+        20,
+        renderedColors.particle || renderedColors.snakeHead
+      );
     }
 
     if (event.type === 'regular-food' || event.type === 'bonus-food') {
-      setFoodEffectDirection(direction);
       sessionFoodEatenRef.current += 1;
       longestSnakeRef.current = Math.max(longestSnakeRef.current, snake.length);
       particleSystem.triggerHeadSquash();
@@ -815,7 +901,11 @@ export const App: React.FC = () => {
     if (event.type === 'collision' || event.type === 'victory') {
       if (event.type === 'collision') {
         try {
-          particleSystem.triggerCrashExplosion(snake, 20, colors.particle || colors.snakeHead);
+          particleSystem.triggerCrashExplosion(
+            snake,
+            20,
+            renderedColors.particle || renderedColors.snakeHead
+          );
         } catch (error) {
           // Rendering effects are non-critical; never let them block the terminal transition.
           console.error('Crash particle effect failed:', error);
@@ -835,8 +925,8 @@ export const App: React.FC = () => {
     handleAchievementUnlocked,
     saveGameState,
     snake,
-    colors.snakeHead,
-    colors.particle,
+    renderedColors.snakeHead,
+    renderedColors.particle,
     direction,
   ]);
 
@@ -844,7 +934,6 @@ export const App: React.FC = () => {
     if (!foodEffect) return;
     const timer = setTimeout(() => {
       setFoodEffect(null);
-      setFoodEffectDirection(null);
     }, 1800);
     return () => clearTimeout(timer);
   }, [foodEffect]);
@@ -862,11 +951,17 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (screen !== 'game' || countdown !== null) return;
-    const interval = setInterval(
+    const interval = window.setInterval(
       () => dispatch({ type: 'TICK', randomSeed: createRandomSeed(), elapsedMs: gameSpeed }),
       gameSpeed
     );
-    return () => clearInterval(interval);
+    // Tracked so the terminal transition can stop the loop synchronously
+    // instead of waiting for React to unmount the game screen.
+    gameLoopIntervalRef.current = interval;
+    return () => {
+      window.clearInterval(interval);
+      if (gameLoopIntervalRef.current === interval) gameLoopIntervalRef.current = null;
+    };
   }, [screen, countdown, gameSpeed]);
 
   useEffect(() => {
@@ -980,14 +1075,22 @@ export const App: React.FC = () => {
           url: window.location.href,
         })
         .catch(() => {});
-    } else {
-      navigator.clipboard.writeText(shareText).then(() => {
-        enqueueToast({
-          id: 'share_copied',
-          type: 'info',
-          message: t(lang, 'score_copied'),
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(shareText)
+        .then(() => {
+          enqueueToast({
+            id: 'share_copied',
+            type: 'info',
+            message: t(lang, 'score_copied'),
+          });
+        })
+        .catch(() => {
+          // Clipboard access can be denied inside the Android WebView.
+          enqueueToast({ id: 'share_failed', type: 'info', message: shareText });
         });
-      });
+    } else {
+      enqueueToast({ id: 'share_failed', type: 'info', message: shareText });
     }
   };
 
@@ -1021,7 +1124,13 @@ export const App: React.FC = () => {
   const handleHomeFromGameOver = useCallback(async () => {
     soundManager.playButtonClick();
     setScreen('menu');
-    await adService.maybeShowInterstitial();
+    try {
+      // The interstitial is optional: navigation already happened above, and a
+      // failing ad must never trap the player on the Game Over screen.
+      await adService.maybeShowInterstitial();
+    } catch (error) {
+      console.warn('Unable to show the post-game interstitial:', error);
+    }
   }, []);
 
   // Keep event handlers current without tearing down native/browser listeners on every game tick.
@@ -1295,8 +1404,10 @@ export const App: React.FC = () => {
         onShowPrivacyOptions={handleShowAdPrivacyOptions}
         controlMode={controlMode}
         onSelectControlMode={handleSelectControlMode}
-        colors={colors}
+        colors={renderedColors}
         onUpdateColors={handleUpdateColors}
+        onResetColors={handleResetColors}
+        canResetColors={canResetColors}
       />
 
       {screen === 'menu' && (
@@ -1354,7 +1465,6 @@ export const App: React.FC = () => {
           visualTheme={uiTheme}
           score={score}
           foodEffect={foodEffect}
-          foodEffectDirection={foodEffectDirection}
           level={DIFFICULTY_PROFILES[difficultyProfile].getLevel(score)}
           countdown={countdown}
           gameSpeed={gameSpeed}

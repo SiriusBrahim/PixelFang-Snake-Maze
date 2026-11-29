@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Zap, Sparkles } from 'lucide-react';
+import { ArrowLeft, Zap, Sparkles, Star, Snowflake, Skull } from 'lucide-react';
 import { ControlMode, Direction, Language, Point, ThemeColors, ButtonSize, HandOrientation, GameMode, FoodType } from '../types.ts';
 import { GameLogic } from '../constants/gameConstants.ts';
 import { SnakeCanvas } from './SnakeCanvas.tsx';
@@ -26,7 +26,6 @@ interface GameScreenProps {
   visualTheme?: 'classic' | 'modern';
   score: number;
   foodEffect?: FoodType | null;
-  foodEffectDirection?: Direction | null;
   level: number;
   countdown: number | null;
   gameSpeed: number;
@@ -65,7 +64,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   visualTheme = 'classic',
   score,
   foodEffect = null,
-  foodEffectDirection = null,
   level,
   countdown,
   gameSpeed,
@@ -88,10 +86,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     0,
     Math.min(100, Math.round((bonusRemainingMs / GameLogic.BONUS_FOOD_DISPLAY_TIMEOUT_MS) * 100))
   );
+  // The strip below the board is always part of the layout, even when it has
+  // nothing to show, so the board never moves when a timer appears.
+  const showStatusStrip =
+    Boolean(bonusFood && bonusRemainingMs > 0) ||
+    mode === 'time_attack' ||
+    timeRemainingMs !== undefined;
 
   return (
     <div
-      className="pf-screen pf-game w-full h-full flex flex-col items-center justify-between p-2 sm:p-4 max-w-md mx-auto console-case"
+      className={`pf-screen pf-game w-full h-full flex flex-col items-center justify-between p-2 sm:p-4 max-w-md mx-auto console-case ${
+        controlMode === 'alternative' ? 'pf-game--dpad' : ''
+      }`}
       style={{
         touchAction: controlMode === 'swipe' ? 'none' : 'auto',
         paddingTop: 'max(env(safe-area-inset-top), 0.5rem)',
@@ -145,18 +151,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({
               </span>
             )}
             {foodEffect && foodEffect !== 'regular' && (
-              <span className="inline-block px-1.5 rounded bg-[#3A3F44] text-[#C7F0D8] text-[10px] font-bold font-mono-retro animate-pulse">
+              // The effect text is the message. The direction badge was noise:
+              // special food can be eaten from any side.
+              <span
+                className={`pf-food-effect pf-food-effect-${foodEffect} inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold font-mono-retro animate-pulse`}
+              >
+                {foodEffect === 'golden' && <Star className="w-3 h-3" aria-hidden="true" />}
+                {foodEffect === 'ice' && <Snowflake className="w-3 h-3" aria-hidden="true" />}
+                {foodEffect === 'poison' && <Skull className="w-3 h-3" aria-hidden="true" />}
+                {foodEffect === 'mystery' && <Sparkles className="w-3 h-3" aria-hidden="true" />}
                 {t(lang, `food_${foodEffect}_effect`)}
-                {foodEffectDirection && (
-                  <span className="ml-1" aria-label={t(lang, 'food_approach_direction', {
-                    direction: t(lang, `turn_${foodEffectDirection.toLowerCase()}` as
-                      'turn_up' | 'turn_down' | 'turn_left' | 'turn_right'),
-                  })}>
-                    {t(lang, 'food_approach_direction', {
-                      direction: ({ UP: '↑', DOWN: '↓', LEFT: '←', RIGHT: '→' })[foodEffectDirection],
-                    })}
-                  </span>
-                )}
               </span>
             )}
           </div>
@@ -194,9 +198,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           />
         </div>
 
-        {/* Timers are status UI, not part of the playable grid. Render only when needed. */}
-        {(bonusFood && bonusRemainingMs > 0) || mode === 'time_attack' || timeRemainingMs !== undefined ? (
-          <div className="pf-status-strip w-full max-w-[440px] h-9 mt-2 px-2 flex items-center justify-center rounded-md border border-[#3A3F44]/35 bg-[#3A3F44]/10 shadow-inner">
+        {/* Timers are status UI, not part of the playable grid. The strip keeps
+            its space at all times so bonus/mystery food cannot shift the board. */}
+        <div
+          className={`pf-status-strip w-full max-w-[440px] h-9 mt-2 px-2 flex items-center justify-center rounded-md border border-[#3A3F44]/35 bg-[#3A3F44]/10 shadow-inner ${
+            showStatusStrip ? '' : 'invisible'
+          }`}
+          aria-hidden={!showStatusStrip}
+        >
             {bonusFood && bonusRemainingMs > 0 ? (
               <div className="w-full h-full flex items-center gap-1.5 px-1">
                 <Sparkles className="w-4 h-4 text-[#8A6B00] animate-pulse shrink-0" />
@@ -235,8 +244,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 </div>
               </div>
             )}
-          </div>
-        ) : null}
+        </div>
 
         {/* Countdown overlay stays aligned with the board and its status strip. */}
         {countdown !== null && countdown > 0 && (

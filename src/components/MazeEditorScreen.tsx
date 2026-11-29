@@ -146,7 +146,7 @@ export const MazeEditorScreen: React.FC<MazeEditorScreenProps> = ({ onBack, onPl
   };
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-between p-3 sm:p-4 max-w-md mx-auto text-[#3A3F44] font-nokia select-none">
+    <div className="pf-screen pf-maze-editor w-full h-full min-h-0 flex flex-col items-center justify-between p-2 sm:p-4 max-w-md mx-auto text-[#3A3F44] font-nokia select-none overflow-y-auto">
       {/* Top Header */}
       <div className="w-full flex items-center justify-between">
         <button
@@ -234,7 +234,7 @@ export const MazeEditorScreen: React.FC<MazeEditorScreenProps> = ({ onBack, onPl
       </div>
 
       {/* Grid Editor */}
-      <div className="relative w-full aspect-square max-w-[380px] bg-[#C7F0D8] border-3 border-[#3A3F44] rounded-xl overflow-hidden shadow-inner grid grid-cols-20 grid-rows-20 p-1">
+      <div className="pf-editor-grid relative w-full aspect-square max-w-[380px] bg-[#C7F0D8] border-3 border-[#3A3F44] rounded-xl overflow-hidden shadow-inner grid grid-cols-20 grid-rows-20 p-1">
         {Array.from({ length: gridHeight }).map((_, y) =>
           Array.from({ length: gridSize }).map((_, x) => {
             const isObstacle = obstacles.some(([ox, oy]) => ox === x && oy === y);

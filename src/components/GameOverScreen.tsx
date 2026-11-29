@@ -37,7 +37,17 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
   const modeConfig = isGameMode(mode) ? GAME_MODES[mode] : undefined;
 
   return (
-    <div className="pf-screen pf-gameover w-full h-full flex flex-col items-center justify-center p-6 max-w-md mx-auto space-y-6">
+    <div
+      className="pf-screen pf-gameover w-full h-full flex flex-col items-center overflow-y-auto overscroll-contain px-4 sm:p-6 max-w-md mx-auto"
+      style={{
+        paddingTop: 'max(env(safe-area-inset-top), 1rem)',
+        paddingBottom: 'max(env(safe-area-inset-bottom), 1rem)',
+      }}
+    >
+      {/* my-auto centres the card when it fits and lets it scroll from the top
+          when it does not, so Try Again / Share / Main Menu can never be
+          pushed outside the viewport on a short screen. */}
+      <div className="my-auto w-full flex flex-col items-center gap-5 py-1">
       <div className="text-center space-y-2">
         <h2
           className={`text-4xl sm:text-5xl font-black font-mono-retro tracking-widest uppercase drop-shadow-xs ${
@@ -108,6 +118,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({
         {t(lang, 'main_menu')}
       </button>
     </div>
+      </div>
   </div>
 );
 };

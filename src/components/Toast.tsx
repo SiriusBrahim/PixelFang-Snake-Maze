@@ -28,7 +28,7 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
 
   return (
     <div role="status" aria-live="polite" className="fixed top-[calc(env(safe-area-inset-top)+6.5rem)] left-1/2 -translate-x-1/2 z-50 w-full max-w-xs px-3 pointer-events-none">
-      <div className="bg-[#1E2328]/95 text-[#C7F0D8] border border-[#C7F0D8]/80 rounded-md shadow-lg px-2.5 py-1.5 flex items-center gap-2 backdrop-blur-md">
+      <div className="pf-toast bg-[#1E2328]/95 text-[#C7F0D8] border border-[#C7F0D8]/80 rounded-md shadow-lg px-2.5 py-1.5 flex items-center gap-2 backdrop-blur-md">
         <div className="shrink-0">
           {activeToast.type === 'achievement' && <Award className="w-4 h-4 text-[#FFD700]" />}
           {activeToast.type === 'support' && <Heart className="w-4 h-4 text-[#FF4D4D] fill-[#FF4D4D]" />}

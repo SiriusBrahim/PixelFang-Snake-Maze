@@ -66,6 +66,16 @@ jobs:
             echo "::error::capacitor.config.ts appId is not $expected"; exit 1; }
           echo "Package identity verified: $expected"
 
+      # The game is portrait-only. CSS cannot rotate-lock a WebView, so the
+      # Activity must declare the lock; a regression here is a shipped bug.
+      - name: Verify native portrait lock
+        run: |
+          set -euo pipefail
+          manifest='android/app/src/main/AndroidManifest.xml'
+          grep -q 'android:screenOrientation="portrait"' "$manifest" || {
+            echo "::error::$manifest does not declare android:screenOrientation=\"portrait\""; exit 1; }
+          echo "Portrait lock verified"
+
       # Debug APKs are distributed for device testing and must be installable as
       # an update over the previous build. That requires the same signing key on
       # every run, so the key comes from persistent secrets. There is no silent

@@ -7,7 +7,7 @@ import { useDialogAccessibility } from '../hooks/useDialogAccessibility.ts';
 import { STORAGE_KEYS, storage } from '../utils/storage.ts';
 import { PRESET_THEMES } from '../constants/gameConstants.ts';
 import { isCapacitor } from '../utils/platform.ts';
-import { Volume2, VolumeX, Shuffle, X, Palette, Sliders, Smartphone, Gauge, Move } from 'lucide-react';
+import { Volume2, VolumeX, Shuffle, X, Palette, Sliders, Smartphone, Gauge, Move, RotateCcw } from 'lucide-react';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -29,6 +29,8 @@ interface SettingsModalProps {
   onSelectControlMode: (mode: ControlMode) => void;
   colors: ThemeColors;
   onUpdateColors: (colors: ThemeColors) => void;
+  onResetColors: () => void;
+  canResetColors: boolean;
   lcdEffectsEnabled: boolean;
   onToggleLcdEffects: (enabled: boolean) => void;
   smoothMotionEnabled: boolean;
@@ -60,6 +62,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onSelectControlMode,
   colors,
   onUpdateColors,
+  onResetColors,
+  canResetColors,
   lcdEffectsEnabled,
   onToggleLcdEffects,
   smoothMotionEnabled,
@@ -497,14 +501,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {t(lang, 'customize_theme')}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={handleRandomColors}
-                className="px-2.5 py-1 bg-[#3A3F44] text-[#C7F0D8] text-xs font-bold rounded-lg font-mono-retro hover:bg-black transition flex items-center gap-1 cursor-pointer"
-              >
-                <Shuffle className="w-3.5 h-3.5" />
-                {t(lang, 'settings_random_color')}
-              </button>
+              <div className="flex items-center gap-1.5">
+                {canResetColors && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundManager.playButtonClick();
+                      onResetColors();
+                    }}
+                    aria-label={lang === 'tr' ? 'Tema renklerine dön' : 'Reset to theme colours'}
+                    className="px-2.5 py-1 bg-white/60 text-[#3A3F44] text-xs font-bold rounded-lg font-mono-retro border border-[#3A3F44]/30 hover:bg-white transition flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {lang === 'tr' ? 'SIFIRLA' : 'RESET'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleRandomColors}
+                  className="px-2.5 py-1 bg-[#3A3F44] text-[#C7F0D8] text-xs font-bold rounded-lg font-mono-retro hover:bg-black transition flex items-center gap-1 cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  {t(lang, 'settings_random_color')}
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">

@@ -67,6 +67,41 @@ describe('game over flow invariants', () => {
     expect(next.snake[0]).toEqual([10, restarted.snake[0][1] - 1]);
   });
 
+  it('ignores direction input once the game is over', () => {
+    const collided = gameReducer(collidingState(), { type: 'TICK', randomSeed: 3 });
+    const queued = gameReducer(collided, { type: 'QUEUE_DIRECTION', direction: 'LEFT' });
+
+    expect(queued).toBe(collided);
+    expect(queued.directionQueue).toHaveLength(0);
+  });
+
+  it('raises time_up once and freezes the clock', () => {
+    const running: GameEngineState = {
+      ...createInitialGameState('time_attack'),
+      timeRemainingMs: 100,
+      food: [15, 15] as [number, number],
+      obstacles: [] as [number, number][],
+    };
+
+    const expired = gameReducer(running, {
+      type: 'TICK',
+      randomSeed: 9,
+      elapsedMs: 100,
+    });
+
+    expect(expired.event?.type).toBe('time_up');
+    expect(expired.timeRemainingMs).toBe(0);
+
+    const after = gameReducer(expired, {
+      type: 'TICK',
+      randomSeed: 10,
+      elapsedMs: 100,
+    });
+
+    expect(after).toBe(expired);
+    expect(after.eventId).toBe(expired.eventId);
+  });
+
   it('never emits a terminal event twice for one death', () => {
     let state: GameEngineState = collidingState();
     const terminalEventIds = new Set<number>();

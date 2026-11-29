@@ -58,7 +58,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
   };
 
   return (
-    <div className="pf-screen pf-menu w-full h-full flex flex-col items-center justify-between p-3 sm:p-6 max-w-md mx-auto overflow-y-auto">
+    <div className="pf-screen pf-menu w-full h-full min-h-0 flex flex-col items-center justify-between p-2 sm:p-6 max-w-md mx-auto overflow-y-auto">
       <div className="w-full flex justify-end">
         <button
           type="button"
@@ -70,7 +70,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
         </button>
       </div>
 
-      <div className="pf-brand text-center my-auto py-2">
+      <div className="pf-brand text-center my-auto py-1">
         <h1 className="flex justify-center">
           <BrandLockup />
         </h1>
@@ -88,7 +88,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
         lang={lang}
       />
 
-      <div className="pf-menu-actions w-full space-y-2.5 max-w-xs mb-3">
+      <div className="pf-menu-actions w-full space-y-2 max-w-xs mb-2 sm:mb-3">
         <button type="button" onClick={onNewGame} className="menu-button pf-action pf-action-primary">
           {t(lang, 'new_game')}
         </button>
