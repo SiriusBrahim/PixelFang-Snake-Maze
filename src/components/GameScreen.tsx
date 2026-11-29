@@ -106,78 +106,49 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       onTouchMove={controlMode === 'swipe' ? onSwipeMove : undefined}
       onTouchEnd={controlMode === 'swipe' ? onSwipeEnd : undefined}
     >
-      {/* Top Bar */}
-      <div className="pf-hud w-full flex items-center justify-between px-2 pt-1 pb-1">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={t(lang, 'back')}
-          className="p-2 rounded-xl bg-[#3A3F44]/10 hover:bg-[#3A3F44]/20 text-[#3A3F44] transition cursor-pointer"
-        >
-          <ArrowLeft className="w-6 h-6 stroke-[3]" />
+      {/* Three independent HUD capsules: score, level, and time/speed. */}
+      <div className="pf-hud relative z-10 w-full grid grid-cols-[auto_minmax(0,1fr)_minmax(0,0.72fr)_minmax(0,0.9fr)] items-center gap-1.5 px-1 pt-1 pb-1">
+        <button type="button" onClick={onBack} aria-label={t(lang, 'back')} className="pf-hud-back p-2 rounded-xl bg-[#3A3F44]/10 hover:bg-[#3A3F44]/20 text-[#3A3F44] transition cursor-pointer shrink-0">
+          <ArrowLeft className="w-5 h-5 stroke-[3]" />
         </button>
-
-        {/* Center: Score & Level & Optional Time Remaining */}
-        <div className="pf-hud-main flex flex-col items-center">
-          <span className="pf-hud-eyebrow text-[8px] font-black font-mono-retro tracking-[0.2em] text-[#3A3F44]/55 leading-none">
-            PIXELFANG
+        <div className="pf-hud-capsule pf-hud-score-capsule min-w-0 flex flex-col items-center justify-center px-1.5 py-1.5">
+          <span className="pf-hud-eyebrow text-[8px] font-black font-mono-retro tracking-[0.16em] leading-none uppercase">{lang === 'tr' ? 'SKOR' : 'SCORE'}</span>
+          <span className="pf-hud-score text-lg sm:text-xl font-black font-mono-retro tracking-wide leading-tight tabular-nums">{score.toLocaleString()}</span>
+        </div>
+        <div className="pf-hud-capsule pf-hud-level flex flex-col items-center justify-center px-1.5 py-1.5">
+          <span className="pf-hud-eyebrow text-[8px] font-black font-mono-retro tracking-[0.12em] leading-none uppercase">{lang === 'tr' ? 'SEVİYE' : 'LEVEL'}</span>
+          <span className="pf-hud-level-val text-lg sm:text-xl font-black font-mono-retro leading-tight tabular-nums">{level}</span>
+        </div>
+        {timeRemainingMs !== undefined ? (
+          <div className={`pf-hud-capsule pf-hud-chip pf-hud-time flex flex-col items-center justify-center px-1.5 py-1.5 tabular-nums ${timeRemainingMs <= 10000 ? 'pf-hud-urgent animate-pulse' : ''}`}>
+            <span className="pf-hud-eyebrow text-[8px] font-black font-mono-retro tracking-[0.12em] leading-none uppercase">{lang === 'tr' ? 'SÜRE' : 'TIME'}</span>
+            <span className="text-base font-black font-mono-retro leading-tight">{Math.ceil(timeRemainingMs / 1000)}s</span>
+          </div>
+        ) : (
+          <div className="pf-hud-capsule pf-hud-chip pf-hud-speed flex flex-col items-center justify-center px-1.5 py-1.5 tabular-nums" aria-label={t(lang, 'speed_label', { speed: (GameLogic.INITIAL_SPEED / gameSpeed).toFixed(1) })}>
+            <span className="pf-hud-eyebrow text-[8px] font-black font-mono-retro tracking-[0.12em] leading-none uppercase">{lang === 'tr' ? 'HIZ' : 'SPEED'}</span>
+            <span className="flex items-center gap-1 text-base font-black font-mono-retro leading-tight"><Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />x{(GameLogic.INITIAL_SPEED / gameSpeed).toFixed(1)}</span>
+          </div>
+        )}
+      </div>
+      <div className="pf-game-hint relative z-10 h-5 flex items-center justify-center">
+        {foodEffect && foodEffect !== 'regular' ? (
+          <span className={`pf-food-effect pf-food-effect-${foodEffect} inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono-retro animate-pulse`}>
+            {foodEffect === 'golden' && <Star className="w-3 h-3" aria-hidden="true" />}
+            {foodEffect === 'ice' && <Snowflake className="w-3 h-3" aria-hidden="true" />}
+            {foodEffect === 'poison' && <Skull className="w-3 h-3" aria-hidden="true" />}
+            {foodEffect === 'mystery' && <Sparkles className="w-3 h-3" aria-hidden="true" />}
+            {t(lang, `food_${foodEffect}_effect`)}
           </span>
-          <div className="pf-hud-score text-2xl sm:text-3xl font-black font-mono-retro tracking-wider text-[#1E2328] leading-none">
-            {t(lang, 'score', { score })}
-          </div>
-          <div className="pf-hud-meta flex items-center gap-2 mt-0.5">
-            <span className="text-[11px] font-bold font-mono-retro text-[#3A3F44]/80 tracking-wide">
-              {t(lang, 'level_label', { level })}
-            </span>
-            {timeRemainingMs !== undefined && (
-              <span
-                className={`text-[11px] font-black font-mono-retro px-1.5 py-0.2 rounded border flex items-center gap-0.5 ${
-                  timeRemainingMs <= 10000
-                    ? 'bg-red-500/20 text-red-700 border-red-500/40 animate-pulse'
-                    : 'bg-black/10 text-[#1E2328] border-black/20'
-                }`}
-              >
-                <Clock className="w-3 h-3" />
-                {Math.ceil(timeRemainingMs / 1000)}s
-              </span>
-            )}
-          </div>
-          <div className="h-4">
-            {foodType !== 'regular' && foodType !== 'bonus' && foodApproachDirection && (
-              <span className="inline-block px-1.5 rounded bg-[#3A3F44]/15 text-[#1E2328] text-[10px] font-bold font-mono-retro">
-                {t(lang, 'food_approach_hint', {
-                  direction: ({ UP: '↑', DOWN: '↓', LEFT: '←', RIGHT: '→' })[foodApproachDirection],
-                })}
-              </span>
-            )}
-            {foodEffect && foodEffect !== 'regular' && (
-              // The effect text is the message. The direction badge was noise:
-              // special food can be eaten from any side.
-              <span
-                className={`pf-food-effect pf-food-effect-${foodEffect} inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold font-mono-retro animate-pulse`}
-              >
-                {foodEffect === 'golden' && <Star className="w-3 h-3" aria-hidden="true" />}
-                {foodEffect === 'ice' && <Snowflake className="w-3 h-3" aria-hidden="true" />}
-                {foodEffect === 'poison' && <Skull className="w-3 h-3" aria-hidden="true" />}
-                {foodEffect === 'mystery' && <Sparkles className="w-3 h-3" aria-hidden="true" />}
-                {t(lang, `food_${foodEffect}_effect`)}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Right: Speed indicator */}
-        <div
-          className="pf-hud-chip flex items-center gap-1 text-xs sm:text-sm font-bold font-mono-retro bg-white/40 px-2 py-1 rounded-md border border-[#3A3F44]/20"
-          aria-label={t(lang, 'speed_label', { speed: (GameLogic.INITIAL_SPEED / gameSpeed).toFixed(1) })}
-        >
-          <Zap className="w-4 h-4 text-amber-600" aria-hidden="true" />
-          <span>x{(GameLogic.INITIAL_SPEED / gameSpeed).toFixed(1)}</span>
-        </div>
+        ) : foodType !== 'regular' && foodType !== 'bonus' && foodApproachDirection ? (
+          <span className="pf-food-hint inline-block px-2 py-0.5 rounded-full text-[10px] font-bold font-mono-retro">
+            {t(lang, 'food_approach_hint', { direction: ({ UP: '↑', DOWN: '↓', LEFT: '←', RIGHT: '→' })[foodApproachDirection] })}
+          </span>
+        ) : null}
       </div>
 
       {/* Playfield: the LCD treatment belongs to the actual board only. */}
-      <div className="relative w-full flex flex-col items-center justify-center my-auto">
+      <div className="pf-playfield relative z-10 w-full flex flex-col items-center justify-center my-auto">
         <div
           className={`pf-board-frame relative w-full max-w-[440px] flex items-center justify-center overflow-hidden rounded-lg border border-[#3A3F44]/30 bg-[#A2C5B1] shadow-inner ${lcdEffectsEnabled ? 'lcd-screen' : ''}`}
         >
@@ -257,7 +228,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       </div>
 
       {/* Controls Area */}
-      <div className="w-full pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className="pf-controls-dock relative z-10 w-full pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <Controls
           mode={controlMode}
           buttonSize={buttonSize}
