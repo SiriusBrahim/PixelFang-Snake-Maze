@@ -13,6 +13,33 @@ interface MazeEditorScreenProps {
   lang: Language;
 }
 
+async function copyTextToClipboard(value: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // Fall through to the legacy clipboard path used by some WebViews.
+  }
+
+  if (typeof document === 'undefined' || !document.body) return false;
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = value;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const copied = document.execCommand('copy');
+    textarea.remove();
+    return copied;
+  } catch {
+    return false;
+  }
+}
+
 export const MazeEditorScreen: React.FC<MazeEditorScreenProps> = ({ onBack, onPlayMaze, lang }) => {
   const [mazeName, setMazeName] = useState(lang === 'tr' ? 'Özel Labirent' : 'Custom Maze');
   const [mazeDescription, setMazeDescription] = useState('');
@@ -86,7 +113,7 @@ export const MazeEditorScreen: React.FC<MazeEditorScreenProps> = ({ onBack, onPl
     setObstacles(selected.obstacles.map(([x, y]) => [x, y]));
   };
 
-  const handleSave = (playAfterSaving = false) => {
+  const handleSave = async (playAfterSaving = false) => {
     soundManager.playButtonClick();
     const options = { description: mazeDescription, difficulty: mazeDifficulty };
     const res = selectedMazeId
@@ -102,11 +129,15 @@ export const MazeEditorScreen: React.FC<MazeEditorScreenProps> = ({ onBack, onPl
         return;
       }
       const code = mazeEditorService.exportToBase64(res.maze);
-      navigator.clipboard?.writeText(code).catch(() => {});
+      const copied = await copyTextToClipboard(code);
       setStatusMessage({
-        text: lang === 'tr'
-          ? (selectedMazeId ? 'Değişiklikler kaydedildi ve kod panoya kopyalandı!' : 'Kaydedildi ve kod panoya kopyalandı!')
-          : (selectedMazeId ? 'Changes saved and map code copied!' : 'Saved and map code copied!'),
+        text: copied
+          ? (lang === 'tr'
+            ? (selectedMazeId ? 'Değişiklikler kaydedildi ve kod panoya kopyalandı!' : 'Kaydedildi ve kod panoya kopyalandı!')
+            : (selectedMazeId ? 'Changes saved and map code copied!' : 'Saved and map code copied!'))
+          : (lang === 'tr'
+            ? 'Labirent kaydedildi ancak kod panoya kopyalanamadı.'
+            : 'Maze saved, but the code could not be copied.'),
         isError: false,
       });
     } else {
