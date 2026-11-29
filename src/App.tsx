@@ -26,6 +26,7 @@ import {
 import {
   GameOverTransition,
   runGameOverStages,
+  shouldPauseForBackground,
   type GameOutcome,
 } from './utils/gameOverTransition.ts';
 import {
@@ -57,7 +58,6 @@ import { createRandomSeed, currentTimeMs } from './utils/time.ts';
 import { InputController } from './utils/inputController.ts';
 import { mazeEditorService } from './utils/mazeEditor.ts';
 import { resolveNewGameRequest } from './utils/gameSession.ts';
-import { findArrivalDirection } from './utils/pathfinding.ts';
 import { isCapacitor } from './utils/platform.ts';
 import { adService } from './utils/ads.ts';
 import confetti from 'canvas-confetti';
@@ -194,12 +194,6 @@ export const App: React.FC = () => {
     () => createInitialGameState(selectedMode, [], difficultyProfile)
   );
   const { snake, direction, food, bonusFood, obstacles, score, gameSpeed, foodType } = gameState;
-  const foodApproachDirection = useMemo(
-    () => foodType === 'regular' || foodType === 'bonus'
-      ? null
-      : findArrivalDirection(snake[0], food, obstacles, gridSize, gridHeight, snake.slice(1)),
-    [foodType, snake, food, obstacles, gridSize, gridHeight]
-  );
 
   // Countdown
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -1018,6 +1012,9 @@ export const App: React.FC = () => {
 
   // Back button in Game -> Pause menu
   const handleBackInGame = useCallback(() => {
+    // A background/back event may arrive before React refreshes the screen ref
+    // after finishGame(). Never let that stale event overwrite Game Over.
+    if (gameOverTransitionRef.current.isConsumed()) return;
     soundManager.playButtonClick();
     if (bonusFood && bonusTimeoutRef.current) {
       bonusRemainingRef.current = Math.max(0, bonusDeadlineRef.current - currentTimeMs());
@@ -1184,7 +1181,8 @@ export const App: React.FC = () => {
       } else {
         backgroundPauseHandledRef.current = false;
       }
-      if (document.visibilityState !== 'hidden' || current.screen !== 'game' ||
+      if (document.visibilityState !== 'hidden' ||
+        !shouldPauseForBackground(current.screen, gameOverTransitionRef.current.isConsumed()) ||
         backgroundPauseHandledRef.current) return;
 
       backgroundPauseHandledRef.current = true;
@@ -1307,7 +1305,8 @@ export const App: React.FC = () => {
           void soundManager.suspendAudio();
 
           const current = appEventStateRef.current;
-          if (current.screen === 'game' && !backgroundPauseHandledRef.current) {
+          if (shouldPauseForBackground(current.screen, gameOverTransitionRef.current.isConsumed()) &&
+            !backgroundPauseHandledRef.current) {
             backgroundPauseHandledRef.current = true;
             current.handleBackInGame();
           }
@@ -1466,7 +1465,6 @@ export const App: React.FC = () => {
           bonusRemainingMs={bonusRemainingMs}
           timeRemainingMs={gameState.timeRemainingMs}
           foodType={gameState.foodType}
-          foodApproachDirection={foodApproachDirection}
           direction={direction}
           colors={renderedColors}
           visualTheme={uiTheme}
