@@ -44,7 +44,7 @@ import { MazeEditorScreen } from './components/MazeEditorScreen.tsx';
 import { Toast, ToastMessage } from './components/Toast.tsx';
 import { soundManager } from './utils/soundManager.ts';
 import { achievementsManager, type AchievementItem } from './utils/achievementsManager.ts';
-import { DIFFICULTY_PROFILES, isBonusSpawnScore } from './utils/difficultyManager.ts';
+import { DIFFICULTY_PROFILES } from './utils/difficultyManager.ts';
 import { particleSystem } from './utils/particles.ts';
 import { careerManager } from './utils/career.ts';
 import { questManager } from './utils/quests.ts';
@@ -882,7 +882,7 @@ export const App: React.FC = () => {
           soundManager.playEat();
         }
 
-        if (isBonusSpawnScore(event.score, gameState.difficultyProfile ?? difficultyProfile) && bonusFood) {
+        if (event.bonusSpawned && bonusFood) {
           bonusSpawnTimeRef.current = currentTimeMs();
           bonusRemainingRef.current = GameLogic.BONUS_FOOD_DISPLAY_TIMEOUT_MS;
           setBonusRemainingMs(GameLogic.BONUS_FOOD_DISPLAY_TIMEOUT_MS);
