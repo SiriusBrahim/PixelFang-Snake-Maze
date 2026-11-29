@@ -241,20 +241,21 @@ export class AdService {
       return false;
     }
 
-    // Reset counter and set fresh random 3/4/5 threshold
-    this.setGameCount(0);
-    this.setThreshold(rollInterstitialThreshold());
-
     try {
       const { AdMob } = await import('@capacitor-community/admob');
       if (!this.isInterstitialLoaded) {
         await this.preloadInterstitial();
       }
       await AdMob.showInterstitial();
+
+      // Only consume the threshold after the SDK confirms the show call.
+      this.setGameCount(0);
+      this.setThreshold(rollInterstitialThreshold());
       this.isInterstitialLoaded = false;
       void this.preloadInterstitial();
       return true;
     } catch {
+      // Keep the reached count and threshold so the ad can be retried later.
       void this.preloadInterstitial();
       return false;
     }
