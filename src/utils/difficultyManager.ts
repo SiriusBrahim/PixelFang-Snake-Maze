@@ -119,7 +119,7 @@ export class DifficultyManager {
     return this.getConfig().minSpeed;
   }
 
-  public rollFoodType(random: () => number, isClassic: boolean, score: number): 'regular' | 'golden' | 'ice' | 'poison' | 'mystery' {
+  public rollFoodType(random: () => number, isClassic: boolean, score: number): 'regular' | 'golden' | 'ice' | 'poison' | 'ghost' | 'mystery' {
     return rollFoodType(random, isClassic, score);
   }
 }
@@ -138,14 +138,13 @@ export function rollFoodType(
   random: () => number,
   isClassic: boolean,
   score: number
-): 'regular' | 'golden' | 'ice' | 'poison' | 'mystery' {
+): 'regular' | 'golden' | 'ice' | 'poison' | 'ghost' | 'mystery' {
   if (isClassic || score < 15) return 'regular';
   const roll = random();
-  if (roll < 0.10) return 'golden';
-  if (roll < 0.16) return 'ice';
-  if (roll < 0.20) return 'poison';
-  if (roll < 0.25) return 'mystery';
-  return 'regular';
+  if (roll < 0.30) return 'golden'; // weighted 18/60
+  if (roll < 0.55) return 'ice';    // weighted 15/60
+  if (roll < 0.80) return 'poison'; // weighted 15/60
+  return 'ghost';                   // weighted 12/60
 }
 
 export const difficultyManager = new DifficultyManager('modern');
