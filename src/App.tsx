@@ -439,7 +439,7 @@ export const App: React.FC = () => {
       if (restored.sessionStats) {
         sessionFoodEatenRef.current = restored.sessionStats.sessionFoodEaten;
         bonusFoodEatenRef.current = restored.sessionStats.bonusFoodEaten;
-        foodTypeCountsRef.current = { ...restored.sessionStats.foodTypeCounts };
+        foodTypeCountsRef.current = { golden: 0, ice: 0, poison: 0, ghost: 0, mystery: 0, ...restored.sessionStats.foodTypeCounts };
         playedCustomMazeRef.current = restored.sessionStats.playedCustomMaze;
         longestSnakeRef.current = restored.sessionStats.longestSnake;
         foodWithoutWallRef.current = restored.sessionStats.foodWithoutWall;
@@ -515,7 +515,7 @@ export const App: React.FC = () => {
     }
     playedCustomMazeRef.current = requestedMode === 'maze' &&
       mazeEditorService.getCustomMazes().some((maze) => maze.id === requestedMazeId);
-    foodTypeCountsRef.current = { golden: 0, ice: 0, poison: 0, mystery: 0 };
+    foodTypeCountsRef.current = { golden: 0, ice: 0, poison: 0, ghost: 0, mystery: 0 };
     longestSnakeRef.current = initialSnake.length;
     setFoodEffect(null);
     inputControllerRef.current.setCurrentDirection('UP');
