@@ -206,7 +206,7 @@ export const App: React.FC = () => {
   const gameStartTimeRef = useRef<number>(0);
   const sessionFoodEatenRef = useRef<number>(0);
   const bonusFoodEatenRef = useRef<number>(0);
-  const foodTypeCountsRef = useRef({ golden: 0, ice: 0, poison: 0, mystery: 0 });
+  const foodTypeCountsRef = useRef({ golden: 0, ice: 0, poison: 0, ghost: 0, mystery: 0 });
   const playedCustomMazeRef = useRef(false);
   const longestSnakeRef = useRef(3);
   const foodWithoutWallRef = useRef<number>(0);
@@ -859,7 +859,7 @@ export const App: React.FC = () => {
           event.foodType === 'mystery' ? 'mystery' : 'regular';
         setFoodEffect(effectType);
         if (event.foodType === 'golden' || event.foodType === 'ice' ||
-          event.foodType === 'poison' || event.foodType === 'mystery') {
+          event.foodType === 'poison' || event.foodType === 'ghost' || event.foodType === 'mystery') {
           foodTypeCountsRef.current[event.foodType] += 1;
         }
         if (!wallHitRef.current) foodWithoutWallRef.current += 1;
