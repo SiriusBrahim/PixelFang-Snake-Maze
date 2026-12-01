@@ -212,57 +212,64 @@ export const CareerModal: React.FC<CareerModalProps> = ({
           {/* Daily Quests (FR-15) */}
           <QuestPanel quests={dailyQuests} lang={lang} />
 
-          {/* Achievements Progress bar */}
-          <div className="pt-2">
-            <div className="px-3 py-2 bg-black/10 rounded-lg flex items-center justify-between text-xs font-bold font-mono-retro mb-2">
-              <span>{lang === 'tr' ? 'BAŞARIMLAR' : 'ACHIEVEMENTS'}</span>
-              <span>
-                {unlockedCount} / {ALL_ACHIEVEMENTS.length}
-              </span>
+          {/* Achievements — compact, theme-aware progress and status list */}
+          <section className="pf-achievements pt-2 space-y-3" aria-labelledby="career-achievements-title">
+            <div className="pf-achievements-heading">
+              <div className="flex min-w-0 items-center justify-between gap-3">
+                <h3 id="career-achievements-title" className="text-xs font-bold font-mono-retro uppercase tracking-wider">
+                  {lang === 'tr' ? 'Başarımlar' : 'Achievements'}
+                </h3>
+                <span className="pf-achievements-count tabular-nums">
+                  {unlockedCount} / {ALL_ACHIEVEMENTS.length}
+                </span>
+              </div>
+              <div
+                className="pf-achievements-track mt-2"
+                role="progressbar"
+                aria-label={lang === 'tr' ? 'Başarım ilerlemesi' : 'Achievement progress'}
+                aria-valuemin={0}
+                aria-valuemax={ALL_ACHIEVEMENTS.length}
+                aria-valuenow={unlockedCount}
+              >
+                <div
+                  className="pf-achievements-fill"
+                  style={{ width: `${ALL_ACHIEVEMENTS.length ? (unlockedCount / ALL_ACHIEVEMENTS.length) * 100 : 0}%` }}
+                />
+              </div>
             </div>
 
-            {/* Achievements List */}
-            <div className="space-y-2">
-          {ALL_ACHIEVEMENTS.map((item) => {
-            const isUnlocked = achievementsManager.isUnlocked(item.id);
-            return (
-              <div
-                key={item.id}
-                className={`p-3.5 rounded-xl border flex items-start gap-3 transition-all ${
-                  isUnlocked
-                    ? 'bg-[#C8E6C9] border-[#2E7D32]/40 text-black shadow-xs'
-                    : 'bg-[#2B2E33] border-black/40 text-[#9E9E9E]'
-                }`}
-              >
-                <AchievementIcon achievementId={item.id} isUnlocked={isUnlocked} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-sm font-bold font-mono-retro tracking-wide ${
-                        isUnlocked ? 'text-black' : 'text-[#CCCCCC]'
-                      }`}
-                    >
-                      {t(lang, item.nameKey)}
-                    </span>
-                    {isUnlocked && (
-                      <span className="text-[10px] uppercase font-bold bg-[#2E7D32]/20 text-[#1B5E20] px-1.5 py-0.5 rounded-sm">
-                        {lang === 'tr' ? 'Açıldı' : 'Unlocked'}
-                      </span>
-                    )}
-                  </div>
-                  <p
-                    className={`text-xs mt-0.5 leading-relaxed ${
-                      isUnlocked ? 'text-[#2D3748]' : 'text-[#888888]'
-                    }`}
+            <div className="pf-achievement-list space-y-2">
+              {ALL_ACHIEVEMENTS.map((item) => {
+                const isUnlocked = achievementsManager.isUnlocked(item.id);
+                return (
+                  <article
+                    key={item.id}
+                    className={`pf-achievement-card ${isUnlocked ? 'is-unlocked' : 'is-locked'}`}
+                    aria-label={`${t(lang, item.nameKey)} — ${isUnlocked ? (lang === 'tr' ? 'Açıldı' : 'Unlocked') : (lang === 'tr' ? 'Kilitli' : 'Locked')}`}
                   >
-                    {t(lang, item.descKey)}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+                    <div className="pf-achievement-icon">
+                      <AchievementIcon achievementId={item.id} isUnlocked={isUnlocked} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <h4 className="pf-achievement-title text-sm font-bold font-mono-retro tracking-wide">
+                          {t(lang, item.nameKey)}
+                        </h4>
+                        {isUnlocked && (
+                          <span className="pf-achievement-status">
+                            {lang === 'tr' ? 'Açıldı' : 'Unlocked'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="pf-achievement-description mt-1 text-xs leading-relaxed">
+                        {t(lang, item.descKey)}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-          </div>
+          </section>
         </div>
 
         {/* Footer */}

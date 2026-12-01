@@ -1,5 +1,6 @@
 import { STORAGE_KEYS, storage, getModeHighScore, setModeHighScore } from './storage.ts';
 import { GameOverData, GameMode } from '../types.ts';
+import { getTodayDateString } from './quests.ts';
 
 export interface DetailedCareerStats {
   totalGames: number;
@@ -25,7 +26,7 @@ export interface DetailedCareerStats {
 }
 
 function getTodayString(): string {
-  return new Date().toISOString().slice(0, 10);
+  return getTodayDateString();
 }
 
 function getWeekString(): string {

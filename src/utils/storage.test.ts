@@ -47,6 +47,19 @@ describe('storage', () => {
     expect(storage.getItem('My_Lang')).toBe('tr');
   });
 
+  it('uses the numeric fallback for missing and empty values', () => {
+    expect(storage.getNumber('missing-number', 12)).toBe(12);
+    storage.setItem(STORAGE_KEYS.highScore, '');
+    expect(storage.getNumber(STORAGE_KEYS.highScore, 12)).toBe(12);
+  });
+
+  it('preserves valid zero and numeric values', () => {
+    storage.setItem(STORAGE_KEYS.highScore, '0');
+    expect(storage.getNumber(STORAGE_KEYS.highScore, 12)).toBe(0);
+    storage.setItem(STORAGE_KEYS.highScore, '42');
+    expect(storage.getNumber(STORAGE_KEYS.highScore, 12)).toBe(42);
+  });
+
   it('uses the fallback for malformed numbers and JSON', () => {
     storage.setItem(STORAGE_KEYS.highScore, 'not-a-number');
     storage.setItem(STORAGE_KEYS.usedPresetThemes, '{broken');

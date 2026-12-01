@@ -136,3 +136,1001 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ==========================================================================
+   PixelFang 2027 visual systems
+   Classic keeps the original LCD console styling untouched. Modern is a
+   component-level design language: one surface scale, one spacing rhythm and
+   one restrained accent, opted into with pf-* classes on the real screens.
+   No global rule repaints unrelated UI, so the two themes cannot drift apart.
+   ========================================================================== */
+
+.app-shell.theme-classic {
+  --pf-bg: #c7f0d8; --pf-panel: #b5e2c8; --pf-panel-strong: #3a3f44;
+  --pf-text: #26332c; --pf-muted: #52665a; --pf-border: #3a3f44;
+  --pf-accent: #2e7d32; --pf-board: #c7f0d8; --pf-grid: #a2c5b1;
+  --pf-radius: 12px; --pf-shadow: 0 4px 0 rgb(35 55 43 / 18%);
+  color: var(--pf-text); background-color: var(--pf-bg);
+  background-image: linear-gradient(90deg, rgb(90 130 105 / 9%) 1px, transparent 1px), linear-gradient(rgb(90 130 105 / 9%) 1px, transparent 1px);
+  background-size: 18px 18px;
+  font-family: 'VT323', 'JetBrains Mono', monospace;
+}
+
+/* Palette follows docs/PIXELFANG_2027_THEME_CONCEPT.md: layered graphite
+   surfaces, turquoise for interaction and lime for the single primary action. */
+.app-shell.theme-modern {
+  --pf-bg: #0d141b;
+  --pf-panel: #151f29;
+  --pf-panel-raised: #1d2b37;
+  --pf-panel-strong: #232f3d;
+  --pf-text: #edf5f5;
+  --pf-muted: #9cb0b8;
+  --pf-border: #2b414d;
+  --pf-accent: #55d6c2;
+  --pf-accent-strong: #2fa693;
+  --pf-highlight: #a8f06a;
+  --pf-on-highlight: #0b1410;
+  --pf-board: #101d27;
+  --pf-grid: #29404a;
+  --pf-radius: 16px;
+  --pf-shadow: 0 10px 26px rgb(0 0 0 / 28%);
+  color: var(--pf-text);
+  background-color: var(--pf-bg);
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgb(85 214 194 / 9%), transparent 46%),
+    linear-gradient(150deg, #0d141b 0%, #101c25 55%, #090f15 100%);
+  font-family: 'JetBrains Mono', system-ui, sans-serif;
+}
+
+/* --- Compatibility mapping for legacy utility colors ---------------------
+   Older surfaces (career, settings, quests, controls) still use LCD colors in
+   their markup. These map them onto the Modern palette so text never lands
+   dark-on-dark. Component rules below always win over these.
+   ------------------------------------------------------------------------ */
+.theme-modern [class*="text-[#3A3F44]"],
+.theme-modern [class*="text-[#1E2328]"],
+.theme-modern [class*="text-[#26332C]"] { color: var(--pf-text) !important; }
+.theme-modern [class*="text-[#C7F0D8]"] { color: #dff7f0 !important; }
+.theme-modern [class*="bg-[#C7F0D8]"],
+.theme-modern [class*="bg-[#B5E2C8]"],
+.theme-modern [class*="bg-nokia-grid"] {
+  background-color: var(--pf-bg) !important;
+  background-image: none !important;
+}
+.theme-modern [class*="bg-[#A2C5B1]"] { background-color: var(--pf-board) !important; }
+.theme-modern [class*="bg-white/"] { background-color: rgb(255 255 255 / 6%) !important; }
+.theme-modern [class*="bg-[#3A3F44]"] { background-color: var(--pf-panel-strong) !important; }
+.theme-modern [class*="bg-black/"] { background-color: rgb(0 0 0 / 24%) !important; }
+.theme-modern [class*="border-[#3A3F44]"],
+.theme-modern [class*="border-[#A2C5B1]"] { border-color: var(--pf-border) !important; }
+.theme-modern input,
+.theme-modern textarea,
+.theme-modern select {
+  color: var(--pf-text);
+  background-color: var(--pf-panel);
+  border-color: var(--pf-border);
+}
+
+/* --- Typography ---------------------------------------------------------- */
+.theme-modern .font-mono-retro,
+.theme-modern .font-nokia {
+  font-family: 'JetBrains Mono', system-ui, sans-serif !important;
+  letter-spacing: -0.02em;
+}
+.theme-modern .pf-section-label {
+  color: var(--pf-muted) !important;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+}
+
+/* --- Screen shell -------------------------------------------------------- */
+.theme-modern .pf-screen {
+  gap: 0.85rem;
+  padding-top: max(0.85rem, env(safe-area-inset-top));
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+}
+.theme-modern .pf-menu { padding-inline: clamp(0.9rem, 4vw, 1.4rem); }
+
+/* --- Menu ---------------------------------------------------------------- */
+.theme-modern .pf-brand { padding-block: 0.5rem; }
+.theme-modern .pf-brand h1 { letter-spacing: -0.01em; }
+.theme-modern .pf-highscore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 999px;
+  background: var(--pf-panel);
+  color: var(--pf-muted) !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.theme-modern .pf-footer { color: var(--pf-muted) !important; }
+.theme-modern .pf-footer [class*="text-[#3A3F44]"] { color: var(--pf-muted) !important; }
+
+.theme-modern .pf-menu-actions { gap: 0.6rem; }
+.theme-modern .menu-button {
+  min-height: 50px;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid var(--pf-border) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(150deg, var(--pf-panel-raised), var(--pf-panel)) !important;
+  color: var(--pf-text) !important;
+  font-family: 'JetBrains Mono', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  box-shadow: inset 0 1px rgb(255 255 255 / 5%) !important;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+}
+.theme-modern .menu-button:hover,
+.theme-modern .menu-button:focus-visible {
+  border-color: var(--pf-accent) !important;
+  background: linear-gradient(150deg, #1a3038, #142229) !important;
+  color: #eafffb !important;
+}
+.theme-modern .menu-button:active { transform: translateY(1px); }
+/* One filled action per screen: everything else stays a quiet panel. */
+.theme-modern .menu-button.pf-action-primary {
+  border-color: transparent !important;
+  background: linear-gradient(135deg, #bdf78a, var(--pf-highlight)) !important;
+  color: var(--pf-on-highlight) !important;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgb(168 240 106 / 12%) !important;
+}
+.theme-modern .menu-button.pf-action-primary:hover,
+.theme-modern .menu-button.pf-action-primary:focus-visible {
+  border-color: transparent !important;
+  background: linear-gradient(135deg, #ccff9f, #b6f77d) !important;
+  color: #08110c !important;
+}
+.theme-modern .menu-button:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+
+/* --- Mode selector ------------------------------------------------------- */
+.theme-modern .pf-mode-select { gap: 0.55rem; }
+.theme-modern .pf-mode-select .grid { gap: 0.5rem; }
+.theme-modern .pf-mode-tile {
+  min-height: 66px;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid var(--pf-border) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(150deg, var(--pf-panel-raised), var(--pf-panel)) !important;
+  color: var(--pf-muted) !important;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: none !important;
+}
+.theme-modern .pf-mode-tile:hover { border-color: #3a5a63 !important; color: var(--pf-text) !important; }
+.theme-modern .pf-mode-tile.is-selected {
+  border-color: #3a827a !important;
+  background: linear-gradient(150deg, #16323a, #10252d) !important;
+  color: #eafffb !important;
+  box-shadow: inset 0 0 0 1px rgb(85 214 194 / 24%) !important;
+}
+.theme-modern .pf-mode-select select { min-height: 42px; border-radius: 12px; }
+
+/* --- Game HUD ------------------------------------------------------------ */
+.theme-modern .pf-hud {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem !important;
+  border: 1px solid var(--pf-border);
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--pf-panel-raised), var(--pf-panel));
+}
+.theme-modern .pf-hud > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0 !important;
+  border: 1px solid var(--pf-border) !important;
+  border-radius: 12px !important;
+  background: var(--pf-panel) !important;
+  color: var(--pf-text) !important;
+  box-shadow: none !important;
+}
+.theme-modern .pf-hud-main { min-width: 0; text-align: center; }
+.theme-modern .pf-hud-eyebrow {
+  color: var(--pf-muted) !important;
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+}
+.theme-modern .pf-hud-score {
+  color: var(--pf-text) !important;
+  font-size: clamp(1.4rem, 5.4vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.theme-modern .pf-hud-meta {
+  margin-top: 0.15rem;
+  color: var(--pf-muted) !important;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.theme-modern .pf-hud-meta > span { color: var(--pf-muted) !important; }
+.theme-modern .pf-hud-chip {
+  padding: 0.3rem 0.55rem !important;
+  border: 1px solid var(--pf-border) !important;
+  border-radius: 10px !important;
+  background: var(--pf-panel) !important;
+  color: var(--pf-text) !important;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.theme-modern .pf-hud-chip svg { color: var(--pf-accent) !important; }
+
+/* --- Board --------------------------------------------------------------- */
+.theme-modern .console-case {
+  gap: 0.65rem;
+  padding: 0.65rem;
+}
+.theme-modern .pf-board-frame,
+.theme-modern .console-case .lcd-screen {
+  padding: 5px;
+  border: 1px solid #304b58 !important;
+  border-radius: 20px !important;
+  background-color: var(--pf-board) !important;
+  background-image: linear-gradient(160deg, #152532, #0a1218) !important;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 30%), inset 0 1px rgb(255 255 255 / 5%) !important;
+}
+.theme-modern .console-case .lcd-screen::after {
+  background: radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 20%));
+}
+.theme-modern .pf-status-strip {
+  margin-top: 0.5rem;
+  border: 1px solid var(--pf-border) !important;
+  border-radius: 12px !important;
+  background: var(--pf-panel) !important;
+  box-shadow: none !important;
+  color: var(--pf-text);
+}
+.theme-modern .pf-status-strip [class*="text-[#"] { color: var(--pf-text) !important; }
+.theme-modern .pf-status-strip .bg-black\/20 { background-color: #0a1a20 !important; }
+
+/* --- Controls ------------------------------------------------------------ */
+.theme-modern .console-case > div:last-child {
+  padding: 0.55rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 18px;
+  background: linear-gradient(160deg, var(--pf-panel-raised), var(--pf-panel));
+}
+.theme-modern .console-case button {
+  border-color: var(--pf-border) !important;
+  background-color: var(--pf-panel-raised) !important;
+  color: var(--pf-text) !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 6%) !important;
+}
+.theme-modern .console-case button:active { transform: translateY(1px); }
+.theme-modern .console-case button:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+
+/* --- Game over / pause actions ------------------------------------------ */
+.theme-modern .pf-gameover { gap: 1.1rem; text-align: center; overflow-y: auto; }
+.theme-modern .pf-gameover h2 {
+  color: var(--pf-text) !important;
+  letter-spacing: 0.06em;
+  text-shadow: none;
+}
+.theme-modern .pf-gameover h2.text-red-600 { color: #f87171 !important; }
+.theme-modern .pf-gameover h2.text-amber-600 { color: #f2c14e !important; }
+.theme-modern .pf-gameover h2[class*="text-[#2E7D32]"] { color: #6ee7b7 !important; }
+.theme-modern .pf-gameover-score {
+  color: var(--pf-text) !important;
+  font-size: clamp(1.2rem, 4.6vw, 1.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.theme-modern .pf-gameover [class*="text-[#2E7D32]"] { color: #6ee7b7 !important; }
+.theme-modern .pf-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+.theme-modern .pf-action {
+  min-height: 52px;
+  padding: 0.85rem 1.15rem;
+  border: 1px solid var(--pf-border) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(150deg, var(--pf-panel-raised), var(--pf-panel)) !important;
+  color: var(--pf-text) !important;
+  font-family: 'JetBrains Mono', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: none !important;
+}
+.theme-modern .pf-action:hover { border-color: #3a5a63 !important; }
+.theme-modern .pf-action-primary {
+  border-color: transparent !important;
+  background: linear-gradient(135deg, #bdf78a, var(--pf-highlight)) !important;
+  color: var(--pf-on-highlight) !important;
+  font-weight: 700;
+}
+.theme-modern .pf-action-primary:hover { background: linear-gradient(135deg, #ccff9f, #b6f77d) !important; }
+.theme-modern .pf-action-ghost {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--pf-muted) !important;
+}
+.theme-modern .pf-action-ghost:hover { color: var(--pf-text) !important; }
+.theme-modern .pf-action:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+
+/* --- Dialogs and panels -------------------------------------------------- */
+.theme-modern [role="dialog"] {
+  background: linear-gradient(155deg, #16262e, #0d171d) !important;
+  color: var(--pf-text) !important;
+  border: 1px solid var(--pf-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 22px 60px rgb(0 0 0 / 50%) !important;
+}
+.theme-modern [role="dialog"] > div:first-child,
+.theme-modern [role="dialog"] > div:last-child {
+  background: var(--pf-panel-raised) !important;
+  border-color: var(--pf-border) !important;
+}
+.theme-modern [role="dialog"] section,
+.theme-modern [role="dialog"] .bg-white\/40,
+.theme-modern [role="dialog"] .bg-white\/50,
+.theme-modern [role="dialog"] .bg-white\/60 {
+  background: var(--pf-panel) !important;
+  border-color: var(--pf-border) !important;
+  color: var(--pf-text) !important;
+}
+.theme-modern [role="dialog"] h2 {
+  color: var(--pf-text) !important;
+  letter-spacing: 0.01em;
+  font-family: 'JetBrains Mono', system-ui, sans-serif;
+}
+.theme-modern [role="dialog"] button { border-radius: 12px; }
+.theme-modern [role="dialog"] button:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+
+/* --- Theme picker -------------------------------------------------------- */
+.theme-modern .pf-theme-picker { background: var(--pf-panel); border-color: var(--pf-border); color: var(--pf-text); }
+.theme-modern .pf-theme-option {
+  min-height: 88px;
+  border-color: var(--pf-border); background: var(--pf-panel-raised); color: var(--pf-text);
+}
+.theme-modern .pf-theme-option.is-selected {
+  border-color: var(--pf-accent);
+  background: rgb(79 209 176 / 8%) !important;
+  box-shadow: inset 0 0 0 1px rgb(79 209 176 / 40%);
+}
+.theme-modern .pf-theme-option:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 3px; }
+.theme-modern .pf-theme-picker [class*="opacity-"] { color: var(--pf-muted); }
+.theme-modern .pf-swatch-modern { background: linear-gradient(110deg, #101a20 0 35%, #16a085 35% 68%, #75f3c5 68%); }
+.theme-classic .pf-swatch-classic { background: linear-gradient(110deg, #c7f0d8 0 35%, #202820 35% 68%, #d32f2f 68%); }
+.theme-classic .pf-swatch-modern { background: linear-gradient(110deg, #101a20 0 35%, #16a085 35% 68%, #75f3c5 68%); }
+.theme-classic .pf-theme-picker { background: rgb(255 255 255 / 35%); border-color: rgb(58 63 68 / 20%); }
+.theme-classic .pf-theme-option { border-color: rgb(58 63 68 / 25%); background: rgb(255 255 255 / 35%); color: #26332c; }
+.theme-classic .pf-theme-option.is-selected {
+  border-color: #3a3f44; background: #b5e2c8; box-shadow: inset 0 0 0 1px #3a3f44;
+}
+.theme-classic .pf-theme-option:focus-visible { outline: 2px solid #3a3f44; outline-offset: 3px; }
+
+/* --- Small-screen safety ------------------------------------------------- */
+@media (max-width: 360px) {
+  .theme-modern .pf-hud { padding: 0.45rem 0.5rem !important; }
+  .theme-modern .pf-hud-score { font-size: 1.3rem; }
+  .theme-modern .pf-mode-tile { min-height: 60px; font-size: 0.7rem; }
+  .theme-modern .pf-action { min-height: 48px; font-size: 0.88rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-modern *,
+  .theme-modern *::before,
+  .theme-modern *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ==========================================================================
+   PR #7 consistency pass
+   One place for the surfaces that the first Modern pass could not reach:
+   menu density on short screens, special-food feedback, quests, the maze
+   editor and semantic (danger/warning/success) colours.
+   ========================================================================== */
+
+/* --- Game Over / Pause: content can never be clipped ---------------------- */
+.pf-gameover,
+.pf-pause {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* --- Menu density ---------------------------------------------------------
+   The menu previously needed scrolling on 360x640 class screens because the
+   buttons kept their desktop padding. Height-based density keeps every action
+   on one screen without changing the layout language. */
+@media (max-height: 820px) {
+  .pf-menu {
+    padding-block: 0.45rem;
+    gap: 0.15rem;
+  }
+  .pf-menu .pf-brand {
+    padding-block: 0;
+    gap: 0.35rem;
+  }
+  .pf-menu .pf-brand svg {
+    width: 3.1rem;
+    height: 3.1rem;
+  }
+  .pf-menu .pf-brand .font-black {
+    font-size: 1.3rem;
+    letter-spacing: 0.12em;
+  }
+  .pf-menu .pf-brand .font-bold {
+    margin-top: 0.15rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+  }
+  .pf-menu .pf-highscore {
+    margin-top: 0.2rem;
+    font-size: 0.82rem;
+  }
+  .pf-menu .pf-menu-actions {
+    gap: 0.35rem;
+  }
+  .pf-menu .menu-button {
+    min-height: 42px;
+    padding: 0.45rem 1rem;
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+  .pf-menu .pf-mode-tile {
+    min-height: 46px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+  }
+  .pf-menu .pf-footer span {
+    margin-bottom: 0.15rem;
+  }
+  .pf-menu .pf-footer button,
+  .pf-menu .pf-footer a {
+    padding-block: 0.35rem;
+  }
+}
+
+/* --- Special food feedback ------------------------------------------------
+   Each food type gets its own readable chip. Classic keeps LCD-safe colours;
+   Modern uses the neon accents of the 2027 palette. */
+.pf-food-effect {
+  background: #3a3f44;
+  color: #c7f0d8;
+  border: 1px solid transparent;
+}
+.pf-food-effect-golden {
+  background: #f3c51b;
+  color: #2a2200;
+  border-color: #8a6b00;
+}
+.pf-food-effect-ice {
+  background: #0097a7;
+  color: #e8fbff;
+  border-color: #00606b;
+}
+.pf-food-effect-poison {
+  background: #6a1b9a;
+  color: #f6e8ff;
+  border-color: #4a148c;
+}
+.pf-food-effect-mystery {
+  background: #e65100;
+  color: #fff3e0;
+  border-color: #bf360c;
+}
+.theme-modern .pf-food-effect {
+  background: var(--pf-panel-raised);
+  color: var(--pf-text);
+  border-color: var(--pf-border);
+}
+.theme-modern .pf-food-effect-golden {
+  background: rgb(249 214 92 / 16%);
+  color: #f9d65c;
+  border-color: rgb(249 214 92 / 45%);
+}
+.theme-modern .pf-food-effect-ice {
+  background: rgb(0 229 255 / 14%);
+  color: #8ef3ff;
+  border-color: rgb(0 229 255 / 40%);
+}
+.theme-modern .pf-food-effect-poison {
+  background: rgb(198 120 255 / 16%);
+  color: #d9b3ff;
+  border-color: rgb(198 120 255 / 40%);
+}
+.theme-modern .pf-food-effect-mystery {
+  background: rgb(255 152 0 / 16%);
+  color: #ffc078;
+  border-color: rgb(255 152 0 / 42%);
+}
+
+/* --- Semantic colours (danger / warning / success) ------------------------
+   Legacy markup used LCD-era greys and reds that lose contrast on graphite. */
+.theme-modern {
+  --pf-danger: #ff9b9b;
+  --pf-warning: #f2c14e;
+  --pf-success: #6ee7b7;
+}
+.theme-modern [class*="text-red-"] {
+  color: var(--pf-danger) !important;
+}
+.theme-modern [class*="text-amber-"] {
+  color: var(--pf-warning) !important;
+}
+.theme-modern .pf-gameover h2.text-red-600 {
+  color: #f87171 !important;
+}
+.theme-modern .pf-gameover h2.text-amber-600 {
+  color: var(--pf-warning) !important;
+}
+
+/* --- Daily quests --------------------------------------------------------- */
+.theme-modern .pf-quest-panel {
+  color: var(--pf-muted);
+}
+.theme-modern .pf-quest-item {
+  border-color: var(--pf-border) !important;
+  background: var(--pf-panel) !important;
+  color: var(--pf-text) !important;
+}
+.theme-modern .pf-quest-item.is-complete {
+  border-color: rgb(110 231 183 / 35%) !important;
+  background: rgb(110 231 183 / 9%) !important;
+  color: #d9ffee !important;
+}
+.theme-modern .pf-quest-item [class*="bg-[#2E7D32]"] {
+  background-color: var(--pf-success) !important;
+}
+.theme-modern .pf-quest-item [class*="text-[#2E7D32]"] {
+  color: var(--pf-success) !important;
+}
+
+/* --- Maze editor --------------------------------------------------------- */
+.theme-modern .pf-maze-editor {
+  padding-top: max(0.85rem, env(safe-area-inset-top));
+  padding-inline: clamp(0.65rem, 3.5vw, 1.1rem);
+  color: var(--pf-text);
+}
+.theme-modern .pf-editor-grid {
+  border-color: var(--pf-border) !important;
+  background: var(--pf-board) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 30%), inset 0 1px rgb(255 255 255 / 5%) !important;
+}
+.theme-modern .pf-editor-grid > button:hover {
+  background: rgb(85 214 194 / 18%) !important;
+}
+
+/* --- Toast ---------------------------------------------------------------- */
+.theme-modern .pf-toast {
+  border-color: rgb(85 214 194 / 45%) !important;
+  background: linear-gradient(150deg, #17262f, #0d171d) !important;
+  color: var(--pf-text) !important;
+}
+
+/* Short phones (360x640 with a resumable session and below): one more density
+   step so the whole menu — modes, every action and the support block — fits
+   without scrolling. */
+@media (max-height: 680px) {
+  .pf-menu {
+    padding-block: 0.35rem;
+    gap: 0.1rem;
+  }
+  .pf-menu .pf-brand {
+    gap: 0.25rem;
+    padding-block: 0;
+  }
+  .pf-menu .pf-brand svg {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .pf-menu .pf-brand .font-black {
+    font-size: 1.15rem;
+    letter-spacing: 0.1em;
+  }
+  .pf-menu .pf-brand .font-bold {
+    margin-top: 0.1rem;
+    font-size: 0.62rem;
+  }
+  .pf-menu .pf-highscore {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+  }
+  .pf-menu .pf-mode-select {
+    gap: 0.15rem;
+  }
+  .pf-menu .pf-mode-select .grid {
+    gap: 0.25rem;
+  }
+  .pf-menu .pf-mode-tile {
+    min-height: 40px;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.7rem;
+  }
+  .pf-menu .pf-mode-select select {
+    min-height: 34px;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.7rem;
+  }
+  .pf-menu .pf-section-label {
+    font-size: 0.6rem;
+  }
+  .pf-menu .pf-menu-actions {
+    gap: 0.25rem;
+  }
+  .pf-menu .menu-button {
+    min-height: 40px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.95rem;
+  }
+  .pf-menu .pf-footer {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .pf-menu .pf-footer span {
+    margin-bottom: 0;
+    font-size: 0.6rem;
+  }
+  .pf-menu .pf-footer button,
+  .pf-menu .pf-footer a {
+    padding-block: 0.3rem;
+    font-size: 0.68rem;
+  }
+
+  /* Removes the 3px of clipped control padding measured at 360x640. The
+     Modern panel rule has a higher specificity, so it is matched explicitly. */
+  .pf-game > div:last-child,
+  .theme-modern .console-case > div:last-child {
+    padding-block: 0.25rem;
+  }
+}
+
+/* Very short devices (320x480 - 320x568). Brand subtitle, section label and
+   support description are decorative; the actions stay reachable. */
+@media (max-height: 600px) {
+  .pf-menu .pf-brand svg {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .pf-menu .pf-brand .font-bold,
+  .pf-menu .pf-section-label,
+  .pf-menu .pf-footer span {
+    display: none;
+  }
+}
+
+/* Alternative (D-pad) controls are taller than the 2-button layout. On short
+   phones the board is capped and the pad is scaled down so the bottom arrow is
+   never clipped by the fixed-height game screen. */
+@media (max-height: 700px) {
+  .pf-game--dpad .pf-board-frame {
+    max-width: 300px;
+  }
+  .pf-dpad {
+    width: 9.5rem !important;
+    height: 9.5rem !important;
+  }
+  .pf-dpad > button {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+  }
+}
+
+/* ==========================================================================
+   PIXELFANG 2027 — compact menu and glass-neon gameplay surfaces
+   Modern-only visual layer. Classic retains the LCD/pixel palette.
+   ========================================================================== */
+.pf-menu { isolation: isolate; }
+.pf-classic-corners { position:absolute; inset:0; z-index:1; pointer-events:none; }
+.theme-modern .pf-classic-corners, .theme-classic .pf-modern-ambient { display:none; }
+.theme-classic .pf-corner {
+  position:absolute; width:14px; height:14px;
+  background-image:linear-gradient(#3a3f44,#3a3f44),linear-gradient(#3a3f44,#3a3f44),linear-gradient(#3a3f44,#3a3f44);
+  background-size:14px 4px,4px 14px,5px 5px; background-repeat:no-repeat; opacity:.72;
+}
+.theme-classic .pf-corner-tl { top:8px; left:8px; background-position:0 0,0 0,7px 7px; }
+.theme-classic .pf-corner-tr { top:8px; right:8px; transform:scaleX(-1); background-position:0 0,0 0,7px 7px; }
+.theme-classic .pf-corner-bl { bottom:8px; left:8px; transform:scaleY(-1); background-position:0 0,0 0,7px 7px; }
+.theme-classic .pf-corner-br { bottom:8px; right:8px; transform:scale(-1); background-position:0 0,0 0,7px 7px; }
+
+/* Two-tone PIXEL / FANG wordmark and trophy score chip */
+.theme-modern .pf-brand-pixel { color:#f4fbff !important; }
+.theme-modern .pf-brand-fang { color:#a8f06a !important; filter:drop-shadow(0 0 9px rgb(168 240 106 / 45%)); }
+.theme-modern .pf-highscore {
+  padding:.28rem .7rem; border:1px solid rgb(85 214 194 / 34%); border-radius:999px;
+  background:rgb(16 28 38 / 82%); color:#e8f7f5 !important; box-shadow:0 5px 16px rgb(0 0 0 / 28%);
+}
+.theme-modern .pf-highscore-icon { color:#f9d65c !important; filter:drop-shadow(0 0 6px rgb(249 214 92 / 45%)); }
+
+/* Modern compact mode dropdown and action grid */
+.theme-modern .pf-mode-dropdown {
+  min-height:42px; border:1px solid rgb(85 214 194 / 38%) !important; border-radius:13px !important;
+  background:linear-gradient(160deg,#1a303c,#101d27) !important; color:#e9fffb !important;
+  box-shadow:inset 0 1px rgb(255 255 255 / 7%),0 5px 14px rgb(0 0 0 / 22%);
+}
+.theme-modern .pf-mode-dropdown option { background:#14232d; color:#e9fffb; }
+.theme-modern .pf-select-lead-icon, .theme-modern .pf-select-chevron { color:#72e8d5 !important; }
+.theme-modern .pf-menu .pf-action-primary {
+  min-height:50px; border:1px solid rgb(220 255 190 / 65%) !important; border-radius:17px !important;
+  background:linear-gradient(180deg,#c5ff87 0%,#9be95c 100%) !important; color:#101b10 !important;
+  letter-spacing:.07em; box-shadow:0 0 22px rgb(168 240 106 / 28%),inset 0 2px rgb(255 255 255 / 55%);
+}
+.theme-modern .pf-secondary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem !important; }
+.theme-modern .pf-pill-btn {
+  min-width:0; min-height:42px; padding:.45rem .55rem !important; border:1px solid rgb(85 214 194 / 30%) !important;
+  border-radius:999px !important; background:linear-gradient(180deg,#1a2d39,#101c26) !important;
+  color:#e7f7f4 !important; font-size:.72rem !important; letter-spacing:.015em;
+  box-shadow:0 4px 12px rgb(0 0 0 / 24%),inset 0 1px rgb(255 255 255 / 7%);
+}
+.theme-modern .pf-pill-continue .pf-pill-icon { color:#55d6c2 !important; }
+.theme-modern .pf-pill-career .pf-pill-icon { color:#a8f06a !important; }
+.theme-modern .pf-pill-editor .pf-pill-icon { color:#67e8f9 !important; }
+.theme-modern .pf-pill-settings .pf-pill-icon { color:#bef264 !important; }
+.theme-modern .pf-pill-btn:focus-visible, .theme-modern .pf-mode-dropdown:focus-visible { outline:2px solid #a8f06a; outline-offset:3px; }
+.theme-modern .pf-pill-disabled { opacity:.38 !important; }
+
+/* Three separated glass HUD capsules */
+.theme-modern .pf-game { gap:.35rem; }
+.theme-modern .pf-hud {
+  display:grid !important; grid-template-columns:38px minmax(0,1.15fr) minmax(0,.72fr) minmax(0,.9fr);
+  gap:.42rem !important; padding:.2rem 0 !important; border:0 !important; background:transparent !important;
+}
+.theme-modern .pf-hud-back, .theme-modern .pf-hud-capsule {
+  min-width:0; min-height:46px; border:1px solid rgb(85 214 194 / 34%) !important; border-radius:14px !important;
+  background:linear-gradient(165deg,rgb(29 49 62 / 96%),rgb(13 23 32 / 98%)) !important;
+  color:#effffc !important; box-shadow:0 5px 15px rgb(0 0 0 / 30%),inset 0 1px rgb(255 255 255 / 8%);
+}
+.theme-modern .pf-hud-back { width:38px; height:46px; padding:.45rem !important; }
+.theme-modern .pf-hud-eyebrow { color:#8eb8b8 !important; font-size:7px !important; }
+.theme-modern .pf-hud-score, .theme-modern .pf-hud-level-val { color:#f4fffc !important; font-variant-numeric:tabular-nums; }
+.theme-modern .pf-hud-score { font-size:clamp(1rem,4.5vw,1.3rem) !important; }
+.theme-modern .pf-hud-chip { border-color:rgb(85 214 194 / 34%) !important; background:linear-gradient(165deg,#1d313e,#0d1720) !important; color:#effffc !important; }
+.theme-modern .pf-hud-chip svg { color:#a8f06a !important; }
+.theme-modern .pf-hud-urgent { border-color:rgb(255 115 115 / 65%) !important; color:#ffaaaa !important; }
+.theme-modern .pf-game-hint { min-height:18px; }
+.theme-modern .pf-food-hint { background:rgb(85 214 194 / 13%); border:1px solid rgb(85 214 194 / 35%); color:#a9f4e8; }
+
+/* Neon playfield frame and soft lower energy glow */
+.theme-modern .pf-playfield::after {
+  position:absolute; z-index:-1; inset:auto -12% -2.5rem; height:5rem; content:""; pointer-events:none;
+  background:radial-gradient(ellipse at center,rgb(85 214 194 / 17%),transparent 70%);
+}
+.theme-modern .pf-board-frame {
+  padding:4px !important; border:2px solid #55d6c2 !important; border-radius:20px !important;
+  background:#0b1821 !important; box-shadow:0 0 22px rgb(85 214 194 / 30%),inset 0 0 12px rgb(85 214 194 / 17%) !important;
+}
+.theme-modern .pf-board-frame canvas { border:0 !important; border-radius:15px !important; }
+.theme-modern .pf-status-strip {
+  border:1px solid rgb(85 214 194 / 30%) !important; border-radius:12px !important;
+  background:linear-gradient(160deg,#172b36,#101c25) !important; color:#eafffb !important;
+}
+
+/* Circular glass/neon D-pad, without changing control handlers or haptics */
+.theme-modern .pf-controls-dock { background:radial-gradient(ellipse at 50% 100%,rgb(85 214 194 / 12%),transparent 70%); }
+.theme-modern .pf-dpad > button {
+  border:1.5px solid rgb(85 214 194 / 48%) !important; border-radius:50% !important;
+  background:radial-gradient(circle at 35% 25%,#2a4656,#101e29 78%) !important; color:#eafffb !important;
+  box-shadow:0 7px 18px rgb(0 0 0 / 38%),0 0 13px rgb(85 214 194 / 18%),inset 0 1px rgb(255 255 255 / 18%) !important;
+}
+.theme-modern .pf-dpad > button:active { border-color:#a8f06a !important; box-shadow:0 0 18px rgb(168 240 106 / 42%) !important; }
+
+/* Language control in Settings */
+.theme-modern .pf-language-setting { border-color:var(--pf-border); background:var(--pf-panel); color:var(--pf-text); }
+.theme-modern .pf-language-setting button { border-color:var(--pf-border); background:var(--pf-panel-raised); color:var(--pf-text); }
+.theme-modern .pf-language-setting button.pf-language-active { border-color:var(--pf-accent); background:rgb(85 214 194 / 13%); color:#dffff8; }
+.theme-classic .pf-language-setting button.pf-language-active { border-color:#3a3f44; background:#b5e2c8; }
+.pf-language-setting button:disabled { opacity:1; cursor:default; }
+
+/* Keep the complete menu reachable on short displays. */
+@media (max-height:720px) {
+  .pf-menu { gap:.15rem; }
+  .pf-menu .pf-brand { padding-top:.1rem; padding-bottom:.1rem; }
+  .pf-menu .pf-brand > h1 svg { width:2.8rem; height:2.8rem; }
+  .pf-menu .pf-highscore { margin-top:.15rem; font-size:.78rem; }
+  .pf-menu .pf-menu-actions { gap:.3rem; }
+  .pf-menu .pf-menu-actions .menu-button { min-height:39px; padding-block:.35rem; font-size:.9rem; }
+  .pf-menu .pf-mode-dropdown { min-height:36px; padding-block:.25rem; font-size:.72rem; }
+  .pf-menu .pf-footer button, .pf-menu .pf-footer a { padding-block:.3rem; }
+}
+@media (max-height:600px) {
+  .pf-menu .pf-brand > h1 svg { width:2.2rem; height:2.2rem; }
+  .pf-menu .pf-brand > h1 .pf-brand-wordmark { font-size:1.1rem; }
+  .pf-menu .pf-highscore { display:none; }
+}
+@media (max-width:350px) {
+  .theme-modern .pf-hud { grid-template-columns:34px minmax(0,1fr) minmax(0,.65fr) minmax(0,.82fr); gap:.25rem !important; }
+  .theme-modern .pf-hud-capsule { border-radius:11px !important; padding-inline:.2rem !important; }
+  .theme-modern .pf-hud-score { font-size:.95rem !important; }
+}
+
+/* Classic HUD keeps its monochrome LCD frame rather than adopting glass surfaces. */
+.theme-classic .pf-hud { display:flex !important; gap:.35rem !important; padding:.2rem 0 !important; }
+.theme-classic .pf-hud-capsule {
+  border:2px solid rgb(58 63 68 / 48%);
+  border-radius:6px;
+  background:rgb(162 197 177 / 48%);
+  color:#1e2328;
+}
+.theme-classic .pf-hud-eyebrow { color:rgb(58 63 68 / 78%); }
+.theme-classic .pf-hud-back { border:2px solid rgb(58 63 68 / 45%); border-radius:6px; }
+
+
+/* ==========================================================================
+   Career achievements — compact layout with a dedicated Modern treatment
+   ========================================================================== */
+.pf-achievements-heading {
+  padding: .8rem .9rem;
+  border: 1px solid rgb(58 63 68 / 20%);
+  border-radius: 14px;
+  background: rgb(0 0 0 / 5%);
+  color: inherit;
+}
+.pf-achievements-count {
+  font-size: .72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  opacity: .78;
+}
+.pf-achievements-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(58 63 68 / 16%);
+}
+.pf-achievements-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #2e7d32;
+  transition: width 220ms ease;
+}
+.pf-achievement-card {
+  display: flex;
+  align-items: flex-start;
+  gap: .8rem;
+  min-width: 0;
+  padding: .75rem .85rem;
+  border: 1px solid rgb(58 63 68 / 18%);
+  border-radius: 13px;
+  background: rgb(255 255 255 / 30%);
+  color: #26332c;
+}
+.pf-achievement-card.is-locked {
+  opacity: .72;
+  background: rgb(0 0 0 / 3%);
+}
+.pf-achievement-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 2.25rem;
+  place-items: center;
+  border-radius: 10px;
+  background: rgb(58 63 68 / 8%);
+}
+.pf-achievement-icon svg { width: 1.65rem; height: 1.65rem; margin: 0; }
+.pf-achievement-title { color: inherit; overflow-wrap: anywhere; }
+.pf-achievement-description { color: rgb(38 51 44 / 72%); }
+.pf-achievement-status {
+  padding: .16rem .45rem;
+  border-radius: 999px;
+  background: rgb(46 125 50 / 13%);
+  color: #1b5e20;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.theme-modern .pf-achievements-heading {
+  border-color: var(--pf-border);
+  background: linear-gradient(145deg, rgb(27 46 57 / 94%), rgb(15 27 36 / 98%));
+  color: var(--pf-text);
+  box-shadow: inset 0 1px rgb(255 255 255 / 5%);
+}
+.theme-modern .pf-achievements-count { color: #9debdc; opacity: 1; }
+.theme-modern .pf-achievements-track { background: #263a42; }
+.theme-modern .pf-achievements-fill {
+  background: linear-gradient(90deg, #55d6c2, #a8f06a);
+  box-shadow: 0 0 10px rgb(85 214 194 / 35%);
+}
+.theme-modern .pf-achievement-card {
+  border-color: rgb(85 214 194 / 20%);
+  background: linear-gradient(145deg, rgb(27 45 56 / 96%), rgb(16 28 37 / 98%));
+  color: #edf9f7;
+  box-shadow: inset 0 1px rgb(255 255 255 / 4%);
+}
+.theme-modern .pf-achievement-card.is-unlocked {
+  border-color: rgb(168 240 106 / 34%);
+  background: linear-gradient(145deg, rgb(34 58 54 / 94%), rgb(18 38 39 / 98%));
+}
+.theme-modern .pf-achievement-card.is-locked {
+  border-color: rgb(142 170 177 / 14%);
+  background: rgb(17 29 37 / 78%);
+  opacity: .78;
+}
+.theme-modern .pf-achievement-icon { background: rgb(85 214 194 / 10%); }
+.theme-modern .pf-achievement-card.is-locked .pf-achievement-icon { background: rgb(142 170 177 / 8%); }
+.theme-modern .pf-achievement-title { color: #effffc; }
+.theme-modern .pf-achievement-description { color: #9bb7bb; }
+.theme-modern .pf-achievement-status {
+  background: rgb(168 240 106 / 13%);
+  color: #c8ff9b;
+}
+.theme-modern .pf-achievement-card:focus-within {
+  outline: 2px solid var(--pf-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-achievements-fill { transition: none; }
+}
+
+
+/* --- Compact Modern menu on short Android screens -----------------------
+   The general short-height rules above are more specific than the base
+   menu styles, but the Modern theme's later button rules used to override
+   their compact sizing. Keep all primary actions visible without scrolling. */
+@media (max-height: 820px) {
+  .theme-modern .pf-menu { gap: 0.15rem; }
+  .theme-modern .pf-menu .pf-brand { padding-block: 0; }
+  .theme-modern .pf-menu .pf-menu-actions { gap: 0.35rem; }
+  .theme-modern .pf-menu .menu-button {
+    min-height: 42px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.86rem;
+    line-height: 1.15;
+  }
+  .theme-modern .pf-menu .pf-mode-dropdown {
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    font-size: 0.82rem;
+  }
+  .theme-modern .pf-menu .pf-footer button,
+  .theme-modern .pf-menu .pf-footer a { padding-block: 0.3rem; }
+}
+@media (max-height: 700px) {
+  .theme-modern .pf-menu .pf-brand svg { width: 2.55rem; height: 2.55rem; }
+  .theme-modern .pf-menu .pf-brand .font-black { font-size: 1.12rem; }
+  .theme-modern .pf-menu .pf-highscore { margin-top: 0.1rem; padding: 0.25rem 0.65rem; font-size: 0.72rem; }
+  .theme-modern .pf-menu .pf-mode-select { gap: 0.2rem; }
+}
+
+/* Keep the board's geometry fixed while food-effect feedback changes. */
+.pf-board-frame { aspect-ratio: 1 / 1; }
+.pf-board-frame > canvas { display: block; }
+
+
+/* Special-food descriptions are visible before pickup; result feedback gets
+   a stronger but still compact contrast without changing board layout. */
+.pf-food-effect {
+  max-width: 100%;
+  min-height: 1.25rem;
+  padding-inline: 0.55rem;
+  font-size: clamp(0.58rem, 2.5vw, 0.68rem);
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%);
+}
+.pf-food-effect.is-result { animation: pf-food-result 1.8s ease-in-out 1; }
+@keyframes pf-food-result {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.045); }
+}
+.theme-modern .pf-food-effect {
+  border-width: 1px;
+  box-shadow: 0 0 12px rgb(85 214 194 / 16%);
+}
+.theme-modern .pf-food-effect.is-available { background: #172f39; }
+.theme-modern .pf-food-effect.is-result { background: #263c2c; border-color: #a8f06a; color: #d9ffb8; }
+@media (prefers-reduced-motion: reduce) {
+  .pf-food-effect.is-result { animation: none; }
+}

@@ -7,12 +7,15 @@ import { useDialogAccessibility } from '../hooks/useDialogAccessibility.ts';
 import { STORAGE_KEYS, storage } from '../utils/storage.ts';
 import { PRESET_THEMES } from '../constants/gameConstants.ts';
 import { isCapacitor } from '../utils/platform.ts';
-import { Volume2, VolumeX, Shuffle, X, Palette, Sliders, Smartphone, Gauge, Move } from 'lucide-react';
+import { Volume2, VolumeX, Shuffle, X, Palette, Sliders, Smartphone, Gauge, Move, RotateCcw } from 'lucide-react';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   lang: Language;
+  onToggleLang: () => void;
+  uiTheme: 'classic' | 'modern';
+  onSelectUiTheme: (theme: 'classic' | 'modern') => void;
   soundEnabled: boolean;
   onToggleSound: (enabled: boolean) => void;
   vibrationEnabled: boolean;
@@ -27,6 +30,8 @@ interface SettingsModalProps {
   onSelectControlMode: (mode: ControlMode) => void;
   colors: ThemeColors;
   onUpdateColors: (colors: ThemeColors) => void;
+  onResetColors: () => void;
+  canResetColors: boolean;
   lcdEffectsEnabled: boolean;
   onToggleLcdEffects: (enabled: boolean) => void;
   smoothMotionEnabled: boolean;
@@ -42,6 +47,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   lang,
+  onToggleLang,
+  uiTheme,
+  onSelectUiTheme,
   soundEnabled,
   onToggleSound,
   vibrationEnabled,
@@ -56,6 +64,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onSelectControlMode,
   colors,
   onUpdateColors,
+  onResetColors,
+  canResetColors,
   lcdEffectsEnabled,
   onToggleLcdEffects,
   smoothMotionEnabled,
@@ -159,6 +169,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          <section className="pf-language-setting rounded-xl border border-[#3A3F44]/20 bg-white/35 p-3">
+            <h3 className="mb-2 text-sm font-bold font-mono-retro">{t(lang, 'language')}</h3>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label={t(lang, 'language')}>
+              <button
+                type="button"
+                disabled={lang === 'tr'}
+                aria-pressed={lang === 'tr'}
+                onClick={() => { soundManager.playButtonClick(); onToggleLang(); }}
+                className={`rounded-lg border px-3 py-2 text-sm font-bold font-mono-retro transition ${lang === 'tr' ? 'pf-language-active' : ''}`}
+              >
+                Türkçe
+              </button>
+              <button
+                type="button"
+                disabled={lang === 'en'}
+                aria-pressed={lang === 'en'}
+                onClick={() => { soundManager.playButtonClick(); onToggleLang(); }}
+                className={`rounded-lg border px-3 py-2 text-sm font-bold font-mono-retro transition ${lang === 'en' ? 'pf-language-active' : ''}`}
+              >
+                English
+              </button>
+            </div>
+          </section>
           {isCapacitor() && (
             <button
               type="button"
@@ -168,6 +201,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {t(lang, 'ad_privacy_options')}
             </button>
           )}
+          {/* Complete UI theme selector */}
+          <section className="pf-theme-picker p-3.5 rounded-xl border space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider">
+              {lang === 'tr' ? 'OYUN GÖRÜNÜMÜ' : 'GAME APPEARANCE'}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {(['classic', 'modern'] as const).map((theme) => (
+                <button key={theme} type="button" aria-pressed={uiTheme === theme}
+                  onClick={() => { soundManager.playButtonClick(); onSelectUiTheme(theme); }}
+                  className={`pf-theme-option p-3 rounded-xl border-2 text-left transition ${uiTheme === theme ? 'is-selected' : ''}`}>
+                  <span className="block text-sm font-black">{theme === 'classic' ? (lang === 'tr' ? 'KLASİK' : 'CLASSIC') : 'MODERN'}</span>
+                  <span className="block text-[10px] mt-1 opacity-75">{theme === 'classic' ? (lang === 'tr' ? 'Retro arcade • LCD' : 'Retro arcade • LCD') : (lang === 'tr' ? 'Premium • Neon' : 'Premium • Neon')}</span>
+                  <span className={`pf-theme-swatch pf-swatch-${theme} mt-2 block h-7 rounded-md`} />
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] opacity-75">{lang === 'tr' ? 'Tema; menüleri, panelleri, oyun tahtasını, yılanı ve yiyecekleri değiştirir. Oyun ilerlemesini etkilemez.' : 'Changes menus, panels, board, snake and food without affecting gameplay progress.'}</p>
+          </section>
+
           {/* Audio & Haptics Section */}
           <div className="p-3.5 bg-white/40 rounded-xl border border-[#3A3F44]/20 space-y-3">
             <div className="text-xs font-bold font-mono-retro uppercase tracking-wider text-[#3A3F44]/80">
@@ -436,6 +488,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 bonusFood={null}
                 direction="UP"
                 colors={colors}
+                visualTheme={uiTheme}
                 isPreview={true}
               />
             </div>
@@ -474,14 +527,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {t(lang, 'customize_theme')}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={handleRandomColors}
-                className="px-2.5 py-1 bg-[#3A3F44] text-[#C7F0D8] text-xs font-bold rounded-lg font-mono-retro hover:bg-black transition flex items-center gap-1 cursor-pointer"
-              >
-                <Shuffle className="w-3.5 h-3.5" />
-                {t(lang, 'settings_random_color')}
-              </button>
+              <div className="flex items-center gap-1.5">
+                {canResetColors && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundManager.playButtonClick();
+                      onResetColors();
+                    }}
+                    aria-label={lang === 'tr' ? 'Tema renklerine dön' : 'Reset to theme colours'}
+                    className="px-2.5 py-1 bg-white/60 text-[#3A3F44] text-xs font-bold rounded-lg font-mono-retro border border-[#3A3F44]/30 hover:bg-white transition flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {lang === 'tr' ? 'SIFIRLA' : 'RESET'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleRandomColors}
+                  className="px-2.5 py-1 bg-[#3A3F44] text-[#C7F0D8] text-xs font-bold rounded-lg font-mono-retro hover:bg-black transition flex items-center gap-1 cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  {t(lang, 'settings_random_color')}
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">

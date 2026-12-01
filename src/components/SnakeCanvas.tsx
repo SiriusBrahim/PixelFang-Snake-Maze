@@ -9,9 +9,9 @@ interface SnakeCanvasProps {
   obstacles: Point[];
   food: Point;
   bonusFood: Point | null;
-  bonusRemainingMs?: number;
   direction: Direction;
   colors: ThemeColors;
+  visualTheme?: 'classic' | 'modern';
   foodType?: FoodType;
   isPreview?: boolean;
   className?: string;
@@ -28,9 +28,9 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
   obstacles,
   food,
   bonusFood,
-  bonusRemainingMs = 5000,
   direction,
   colors,
+  visualTheme = 'classic',
   foodType = 'regular',
   isPreview = false,
   className = '',
@@ -42,6 +42,7 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const previousSnakeRef = useRef(snake);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const isModern = visualTheme === 'modern';
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,9 +62,14 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
     const previousSnake = previousSnakeRef.current;
     previousSnakeRef.current = snake;
     const animationStart = performance.now();
+    let previousFrameTime = animationStart;
     let animationFrame = 0;
 
-    const draw = (progress = 1, now = performance.now()) => {
+    const draw = (
+      progress = 1,
+      now = performance.now(),
+      deltaTimeMs = 1000 / 60
+    ) => {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       const dpr = window.devicePixelRatio || 1;
@@ -74,8 +80,8 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const cellSize = width / gridSize;
+      const isModern = visualTheme === 'modern';
 
-      // Screen shake offset on crash (FR-03)
       const shake = prefersReducedMotion
         ? { x: 0, y: 0 }
         : particleSystem.getScreenShakeOffset(now);
@@ -85,12 +91,29 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         ctx.translate(shake.x, shake.y);
       }
 
-      // 1. Clear background
-      ctx.fillStyle = colors.map;
+      // 1. Background
+      if (isModern) {
+        const boardGradient = ctx.createRadialGradient(
+          width * 0.5,
+          height * 0.45,
+          width * 0.08,
+          width * 0.5,
+          height * 0.5,
+          width * 0.78
+        );
+        boardGradient.addColorStop(0, '#162C38');
+        boardGradient.addColorStop(0.65, '#0F1F29');
+        boardGradient.addColorStop(1, '#09131A');
+        ctx.fillStyle = boardGradient;
+      } else {
+        ctx.fillStyle = colors.map;
+      }
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Grid lines using theme color
-      ctx.strokeStyle = colors.grid || 'rgba(255, 255, 255, 0.2)';
+      // 2. Grid lines
+      ctx.strokeStyle = isModern
+        ? 'rgba(85, 214, 194, 0.11)'
+        : colors.grid || 'rgba(255, 255, 255, 0.2)';
       ctx.lineWidth = 1;
 
       for (let x = 0; x <= width; x += cellSize) {
@@ -106,6 +129,17 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         ctx.stroke();
       }
 
+      const drawRoundedPath = (x: number, y: number, w: number, h: number, r: number) => {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      };
+
       const drawRoundedRect = (
         x: number,
         y: number,
@@ -115,15 +149,8 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         fillColor: string,
         strokeColor?: string
       ) => {
+        drawRoundedPath(x, y, w, h, isModern ? radius * 1.45 : radius);
         ctx.fillStyle = fillColor;
-        ctx.beginPath();
-        const r = Math.min(radius, w / 2, h / 2);
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
         ctx.fill();
 
         if (strokeColor) {
@@ -133,8 +160,150 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         }
       };
 
+      // Modern 3D Beveled Obstacle (GPU-friendly polygon shading, zero blur cost)
+      const drawModernObstacle = (ox: number, oy: number) => {
+        const pad = 1.2;
+        const x = ox * cellSize + pad;
+        const y = oy * cellSize + pad;
+        const s = cellSize - pad * 2;
+        const cx = x + s / 2;
+        const cy = y + s / 2;
+
+        drawRoundedPath(x, y, s, s, 4);
+        ctx.fillStyle = '#2B314E';
+        ctx.fill();
+
+        ctx.save();
+        ctx.clip();
+
+        // Top facet (lightest)
+        ctx.fillStyle = '#4B5582';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + s, y);
+        ctx.lineTo(cx, cy);
+        ctx.closePath();
+        ctx.fill();
+
+        // Left facet
+        ctx.fillStyle = '#3B4369';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(x, y + s);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right facet
+        ctx.fillStyle = '#232842';
+        ctx.beginPath();
+        ctx.moveTo(x + s, y);
+        ctx.lineTo(x + s, y + s);
+        ctx.lineTo(cx, cy);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bottom facet (darkest)
+        ctx.fillStyle = '#181C30';
+        ctx.beginPath();
+        ctx.moveTo(x, y + s);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(x + s, y + s);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+
+        drawRoundedPath(x + 0.5, y + 0.5, s - 1, s - 1, 4);
+        ctx.strokeStyle = 'rgba(138, 155, 224, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      };
+
+      // Modern Neon Glass Snake Segment
+      const drawModernSnakeSegment = (
+        px: number,
+        py: number,
+        w: number,
+        h: number,
+        isHead: boolean,
+        baseColor: string
+      ) => {
+        ctx.save();
+        if (isHead) {
+          ctx.shadowColor = 'rgba(117, 243, 197, 0.65)';
+          ctx.shadowBlur = 10;
+        }
+        drawRoundedPath(px, py, w, h, isHead ? 7 : 6);
+
+        const grad = ctx.createLinearGradient(px, py, px + w, py + h);
+        if (isHead) {
+          grad.addColorStop(0, '#9EFFDF');
+          grad.addColorStop(0.5, baseColor);
+          grad.addColorStop(1, '#26A69A');
+        } else {
+          grad.addColorStop(0, '#7AF5CE');
+          grad.addColorStop(0.55, baseColor);
+          grad.addColorStop(1, '#1F8E82');
+        }
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+
+        // Specular top highlight & crisp neon border
+        drawRoundedPath(px + 0.5, py + 0.5, w - 1, h - 1, isHead ? 6.5 : 5.5);
+        ctx.strokeStyle = isHead ? 'rgba(235, 255, 248, 0.85)' : 'rgba(168, 255, 232, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (w > 8) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.fillRect(px + 3, py + 2, w - 6, Math.max(1.5, h * 0.14));
+        }
+      };
+
+      // Modern Glossy Apple
+      const drawModernApple = (fx: number, fy: number) => {
+        const cx = (fx + 0.5) * cellSize;
+        const cy = (fy + 0.54) * cellSize;
+        const r = cellSize * 0.36;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 68, 68, 0.75)';
+        ctx.shadowBlur = 12;
+
+        const appleGrad = ctx.createRadialGradient(
+          cx - r * 0.3,
+          cy - r * 0.3,
+          r * 0.1,
+          cx,
+          cy,
+          r
+        );
+        appleGrad.addColorStop(0, '#FF8A80');
+        appleGrad.addColorStop(0.45, '#FF2E2E');
+        appleGrad.addColorStop(1, '#9E0B0B');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = appleGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // Glossy reflection dot
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.32, cy - r * 0.3, r * 0.22, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.fill();
+
+        // Green leaf
+        ctx.beginPath();
+        ctx.ellipse(cx + r * 0.22, cy - r * 0.95, r * 0.34, r * 0.18, -0.45, 0, Math.PI * 2);
+        ctx.fillStyle = '#76FF03';
+        ctx.fill();
+      };
+
       if (isPreview) {
-        // Preview mode render
         const midX = Math.floor(gridSize / 2);
         const midY = Math.floor(gridHeight / 2);
         const previewSnake: Point[] = [
@@ -144,61 +313,78 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         ];
         const previewFood: Point = [midX + 2, midY];
 
-        drawRoundedRect(
-          previewFood[0] * cellSize + 2,
-          previewFood[1] * cellSize + 2,
-          cellSize - 4,
-          cellSize - 4,
-          6,
-          colors.food
-        );
-
-        previewSnake.forEach(([x, y], idx) => {
-          const color = idx === 0 ? colors.snakeHead : colors.snakeBody;
+        if (isModern) {
+          drawModernObstacle(midX - 2, midY - 1);
+          drawModernApple(previewFood[0], previewFood[1]);
+          previewSnake.forEach(([x, y], idx) => {
+            drawModernSnakeSegment(
+              x * cellSize + 1.5,
+              y * cellSize + 1.5,
+              cellSize - 3,
+              cellSize - 3,
+              idx === 0,
+              idx === 0 ? colors.snakeHead : colors.snakeBody
+            );
+          });
+        } else {
           drawRoundedRect(
-            x * cellSize + 1.5,
-            y * cellSize + 1.5,
-            cellSize - 3,
-            cellSize - 3,
-            5,
-            color
+            previewFood[0] * cellSize + 2,
+            previewFood[1] * cellSize + 2,
+            cellSize - 4,
+            cellSize - 4,
+            6,
+            colors.food
           );
-        });
+          previewSnake.forEach(([x, y], idx) => {
+            const color = idx === 0 ? colors.snakeHead : colors.snakeBody;
+            drawRoundedRect(
+              x * cellSize + 1.5,
+              y * cellSize + 1.5,
+              cellSize - 3,
+              cellSize - 3,
+              5,
+              color
+            );
+          });
+        }
 
         ctx.restore();
         return;
       }
 
-      // Normal game render
-
-      // 1. Draw obstacles with theme color
+      // 1. Obstacles
       const obstacleColor = colors.obstacle || '#424242';
       for (const [ox, oy] of obstacles) {
-        drawRoundedRect(
-          ox * cellSize + 1,
-          oy * cellSize + 1,
-          cellSize - 2,
-          cellSize - 2,
-          4,
-          obstacleColor
-        );
+        if (isModern) {
+          drawModernObstacle(ox, oy);
+        } else {
+          drawRoundedRect(
+            ox * cellSize + 1,
+            oy * cellSize + 1,
+            cellSize - 2,
+            cellSize - 2,
+            4,
+            obstacleColor
+          );
+        }
       }
 
-      // 2. Draw bonus food or regular/specialized food (FR-14-R, FR-03-R)
+      // 2. Bonus food or regular/specialized food
       if (bonusFood) {
         const [bx, by] = bonusFood;
         const midX = (bx + 0.5) * cellSize;
         const midY = (by + 0.5) * cellSize;
         const radius = cellSize * 0.46;
 
-        // Flashing in last 1.5s (static if prefers-reduced-motion)
-        const isUrgent = bonusRemainingMs <= 1500;
-        const flashAlpha = isUrgent && !prefersReducedMotion ? Math.sin(now / 80) * 0.35 + 0.65 : 1;
+        // Keep the timed reward calm and readable; no alarm-like flashing.
 
         ctx.save();
-        ctx.globalAlpha = flashAlpha;
+        ctx.globalAlpha = 1;
+        if (isModern) {
+          ctx.shadowColor = '#FFD740';
+          ctx.shadowBlur = 14;
+        }
 
-        // 8-bit rotating guide sparklers around bonus food (static if prefers-reduced-motion)
         const angleOffset = prefersReducedMotion ? 0 : (now / 400) % (Math.PI * 2);
         ctx.strokeStyle = colors.bonusOuter || '#FFD700';
         ctx.lineWidth = 1.5;
@@ -227,16 +413,20 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
       } else if (food) {
         const [fx, fy] = food;
         const midX = (fx + 0.5) * cellSize;
-        const midY = (fx + 0.5) * cellSize;
+        const midY = (fy + 0.5) * cellSize;
 
         switch (foodType) {
           case 'golden': {
-            // 5-point star
             const spikes = 5;
             const outerR = cellSize * 0.45;
             const innerR = cellSize * 0.22;
             let rot = (Math.PI / 2) * 3;
             const step = Math.PI / spikes;
+            ctx.save();
+            if (isModern) {
+              ctx.shadowColor = '#FFD700';
+              ctx.shadowBlur = 12;
+            }
             ctx.beginPath();
             ctx.moveTo(midX, midY - outerR);
             for (let i = 0; i < spikes; i++) {
@@ -252,11 +442,16 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
             ctx.strokeStyle = '#B8860B';
             ctx.lineWidth = 1.5;
             ctx.stroke();
+            ctx.restore();
             break;
           }
           case 'ice': {
-            // Diamond (rotated square)
             const r = cellSize * 0.42;
+            ctx.save();
+            if (isModern) {
+              ctx.shadowColor = '#00E5FF';
+              ctx.shadowBlur = 12;
+            }
             ctx.beginPath();
             ctx.moveTo(midX, midY - r);
             ctx.lineTo(midX + r, midY);
@@ -268,11 +463,16 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
             ctx.strokeStyle = '#0097A7';
             ctx.lineWidth = 1.5;
             ctx.stroke();
+            ctx.restore();
             break;
           }
           case 'poison': {
-            // Equilateral triangle
             const r = cellSize * 0.44;
+            ctx.save();
+            if (isModern) {
+              ctx.shadowColor = '#D500F9';
+              ctx.shadowBlur = 12;
+            }
             ctx.beginPath();
             ctx.moveTo(midX, midY - r);
             ctx.lineTo(midX + r, midY + r * 0.85);
@@ -283,41 +483,81 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
             ctx.strokeStyle = '#4A148C';
             ctx.lineWidth = 1.5;
             ctx.stroke();
+            ctx.restore();
+            break;
+          }
+          case 'ghost': {
+            const r = cellSize * 0.38;
+            ctx.save();
+            ctx.shadowColor = '#8AD8FF';
+            ctx.shadowBlur = isModern ? 14 : 0;
+            ctx.beginPath();
+            ctx.arc(midX, midY, r, Math.PI, 0);
+            ctx.lineTo(midX + r, midY + r * 0.82);
+            ctx.lineTo(midX + r * 0.45, midY + r * 0.58);
+            ctx.lineTo(midX, midY + r * 0.84);
+            ctx.lineTo(midX - r * 0.45, midY + r * 0.58);
+            ctx.lineTo(midX - r, midY + r * 0.82);
+            ctx.closePath();
+            ctx.fillStyle = '#B8E8FF';
+            ctx.fill();
+            ctx.strokeStyle = '#557A9A';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
             break;
           }
           case 'mystery': {
-            // Rounded badge with ?
-            drawRoundedRect(
-              fx * cellSize + 2,
-              fy * cellSize + 2,
-              cellSize - 4,
-              cellSize - 4,
-              5,
-              '#FF9800',
-              '#E65100'
+            const radius = cellSize * 0.39;
+            const orb = ctx.createRadialGradient(
+              midX - radius * 0.35,
+              midY - radius * 0.4,
+              radius * 0.08,
+              midX,
+              midY,
+              radius
             );
+            orb.addColorStop(0, '#FFF8C6');
+            orb.addColorStop(0.45, '#FFC857');
+            orb.addColorStop(1, '#E88A32');
+            ctx.beginPath();
+            ctx.arc(midX, midY, radius, 0, Math.PI * 2);
+            ctx.fillStyle = orb;
+            ctx.fill();
+            ctx.strokeStyle = '#A85D28';
+            ctx.lineWidth = Math.max(1, cellSize * 0.055);
+            ctx.stroke();
+
+            // A soft four-point sparkle communicates a reward, not a hazard.
+            ctx.save();
+            ctx.translate(midX, midY);
+            ctx.rotate(Math.PI / 4);
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = `bold ${Math.floor(cellSize * 0.65)}px monospace`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('?', midX, midY + 1);
+            ctx.globalAlpha = 0.9;
+            ctx.fillRect(-cellSize * 0.045, -cellSize * 0.2, cellSize * 0.09, cellSize * 0.4);
+            ctx.fillRect(-cellSize * 0.2, -cellSize * 0.045, cellSize * 0.4, cellSize * 0.09);
+            ctx.restore();
             break;
           }
           case 'regular':
           default:
-            drawRoundedRect(
-              fx * cellSize + 2,
-              fy * cellSize + 2,
-              cellSize - 4,
-              cellSize - 4,
-              6,
-              colors.food
-            );
+            if (isModern) {
+              drawModernApple(fx, fy);
+            } else {
+              drawRoundedRect(
+                fx * cellSize + 2,
+                fy * cellSize + 2,
+                cellSize - 4,
+                cellSize - 4,
+                6,
+                colors.food
+              );
+            }
             break;
         }
       }
 
-      // 3. Draw snake segments with squash & stretch and bite pulse (FR-03)
+      // 3. Draw snake segments
       const headSquash = particleSystem.getHeadSquashScale(now);
 
       snake.forEach(([rawX, rawY], index) => {
@@ -341,7 +581,6 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         const isHead = index === 0;
         const segmentColor = isHead ? colors.snakeHead : colors.snakeBody;
 
-        // Check if a bite pulse wave is passing through this segment
         const hasPulse = particleSystem.bitePulses.some((p) => p.segmentIndex === index);
         const pulseExpansion = hasPulse ? 2 : 0;
 
@@ -357,7 +596,11 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
           py = (sy + 0.5) * cellSize - h / 2;
         }
 
-        drawRoundedRect(px, py, w, h, 5, segmentColor);
+        if (isModern) {
+          drawModernSnakeSegment(px, py, w, h, isHead, segmentColor);
+        } else {
+          drawRoundedRect(px, py, w, h, 5, segmentColor);
+        }
 
         // Draw eyes on head
         if (isHead) {
@@ -400,22 +643,22 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
           if (eye1X > 0) {
             ctx.beginPath();
             ctx.arc(eye1X, eye1Y, eyeRadius, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFFFFF';
+            ctx.fillStyle = isModern ? '#E8FFF8' : '#FFFFFF';
             ctx.fill();
 
             ctx.beginPath();
             ctx.arc(eye1X, eye1Y, pupilRadius, 0, Math.PI * 2);
-            ctx.fillStyle = '#000000';
+            ctx.fillStyle = '#071318';
             ctx.fill();
 
             ctx.beginPath();
             ctx.arc(eye2X, eye2Y, eyeRadius, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFFFFF';
+            ctx.fillStyle = isModern ? '#E8FFF8' : '#FFFFFF';
             ctx.fill();
 
             ctx.beginPath();
             ctx.arc(eye2X, eye2Y, pupilRadius, 0, Math.PI * 2);
-            ctx.fillStyle = '#000000';
+            ctx.fillStyle = '#071318';
             ctx.fill();
           }
 
@@ -458,8 +701,8 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         }
       });
 
-      // 4. Update and render particle effects layer
-      particleSystem.updateAndDraw(ctx, prefersReducedMotion);
+      // 4. Particle effects layer
+      particleSystem.updateAndDraw(ctx, prefersReducedMotion, deltaTimeMs);
 
       ctx.restore();
     };
@@ -469,9 +712,14 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         smoothMotion && !prefersReducedMotion
           ? Math.min((now - animationStart) / gameSpeed, 1)
           : 1;
-      draw(progress, now);
-      // Keep rAF loop running for particles and pulses
-      animationFrame = requestAnimationFrame(animate);
+      const deltaTimeMs = Math.min(Math.max(now - previousFrameTime, 0), 50);
+      previousFrameTime = now;
+      draw(progress, now, deltaTimeMs);
+
+      const needsAnotherFrame =
+        (smoothMotion && !prefersReducedMotion && progress < 1) ||
+        particleSystem.hasActiveEffects(now, prefersReducedMotion);
+      animationFrame = needsAnotherFrame ? requestAnimationFrame(animate) : 0;
     };
 
     animationFrame = requestAnimationFrame(animate);
@@ -495,9 +743,9 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
     obstacles,
     food,
     bonusFood,
-    bonusRemainingMs,
     direction,
     colors,
+    visualTheme,
     isPreview,
     smoothMotion,
     gameSpeed,
@@ -517,7 +765,7 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
         width: '100%',
         maxWidth: isPreview ? '200px' : '440px',
         aspectRatio: '1/1',
-        imageRendering: 'auto',
+        imageRendering: isModern ? 'auto' : 'pixelated',
       }}
     />
   );

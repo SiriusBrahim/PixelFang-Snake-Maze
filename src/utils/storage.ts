@@ -8,6 +8,11 @@ export const STORAGE_KEYS = {
   customSnakeBodyColor: 'custom_snake_body_color',
   customFoodColor: 'custom_food_color',
   customMapColor: 'custom_map_color',
+  customObstacleColor: 'custom_obstacle_color',
+  customBonusOuterColor: 'custom_bonus_outer_color',
+  customBonusInnerColor: 'custom_bonus_inner_color',
+  customGridColor: 'custom_grid_color',
+  customParticleColor: 'custom_particle_color',
   lcdEffectsEnabled: 'lcd_effects_enabled',
   smoothMotionEnabled: 'smooth_motion_enabled',
   musicEnabled: 'music_enabled',
@@ -18,6 +23,7 @@ export const STORAGE_KEYS = {
   totalPlayTime: 'total_play_time',
   totalGamesStarted: 'total_games_started',
   savedVersion: 'saved_v',
+  savedCheckpoint: 'saved_checkpoint_v3',
   savedSnake: 'saved_snake_body',
   savedObstacles: 'saved_obstacles',
   savedDirection: 'saved_direction',
@@ -188,7 +194,9 @@ export const storage = {
     getStorage().removeItem(key);
   },
   getNumber(key: string, fallback: number): number {
-    const value = Number(this.getItem(key));
+    const rawValue = this.getItem(key);
+    if (rawValue === null || rawValue.trim() === '') return fallback;
+    const value = Number(rawValue);
     return Number.isFinite(value) ? value : fallback;
   },
   getJson<T>(key: string, fallback: T): T {

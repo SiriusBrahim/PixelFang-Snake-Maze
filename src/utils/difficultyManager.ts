@@ -32,7 +32,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyProfile, DifficultyConfig> = 
     speedIncrement: 2,
     obstacleStartScore: 10,
     bonusSpawnInterval: 10,
-    bonusPoints: 3,
+    bonusPoints: 10,
     calculateSpeed(score: number) {
       return Math.max(80, 300 - score * 2);
     },
@@ -52,7 +52,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyProfile, DifficultyConfig> = 
     speedIncrement: 2,
     obstacleStartScore: 40, // Balanced: obstacles begin in intermediate speed zone
     bonusSpawnInterval: 8,
-    bonusPoints: 3,
+    bonusPoints: 10,
     calculateSpeed(score: number) {
       return Math.max(80, 300 - score * 2);
     },
@@ -119,15 +119,32 @@ export class DifficultyManager {
     return this.getConfig().minSpeed;
   }
 
-  public rollFoodType(random: () => number, isClassic: boolean, score: number): 'regular' | 'golden' | 'ice' | 'poison' | 'mystery' {
-    if (isClassic || score < 15) return 'regular';
-    const r = random();
-    if (r < 0.08) return 'golden';
-    if (r < 0.16) return 'ice';
-    if (r < 0.24) return 'poison';
-    if (r < 0.32) return 'mystery';
-    return 'regular';
+  public rollFoodType(random: () => number, isClassic: boolean, score: number): 'regular' | 'golden' | 'ice' | 'poison' | 'ghost' | 'mystery' {
+    return rollFoodType(random, isClassic, score);
   }
+}
+
+/**
+ * Single source of truth for bonus-food spawn checkpoints. Both the reducer
+ * and App's session analytics must use the selected difficulty profile.
+ */
+export function hasCrossedBonusSpawnScore(previousScore: number, score: number, profile: DifficultyProfile): boolean {
+  const interval = DIFFICULTY_PROFILES[profile].bonusSpawnInterval;
+  if (!Number.isInteger(previousScore) || !Number.isInteger(score) || score <= previousScore) return false;
+  return Math.floor(score / interval) > Math.floor(previousScore / interval);
+}
+
+export function rollFoodType(
+  random: () => number,
+  isClassic: boolean,
+  score: number
+): 'regular' | 'golden' | 'ice' | 'poison' | 'ghost' | 'mystery' {
+  if (isClassic || score < 15) return 'regular';
+  const roll = random();
+  if (roll < 0.30) return 'golden'; // weighted 18/60
+  if (roll < 0.55) return 'ice';    // weighted 15/60
+  if (roll < 0.80) return 'poison'; // weighted 15/60
+  return 'ghost';                   // weighted 12/60
 }
 
 export const difficultyManager = new DifficultyManager('modern');

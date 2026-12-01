@@ -30,8 +30,8 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({
       <path fill="#1E2328" d="M43 57h10v6H43z" />
     </svg>
     <span className={layout === 'stacked' ? 'text-center' : 'text-left'}>
-      <span className="block font-mono-retro font-black tracking-[0.16em] text-[#1E2328] text-2xl sm:text-3xl leading-none">
-        PIXELFANG
+      <span className="pf-brand-wordmark block font-mono-retro font-black tracking-[0.16em] text-[#1E2328] text-2xl sm:text-3xl leading-none">
+        <span className="pf-brand-pixel">PIXEL</span><span className="pf-brand-fang">FANG</span>
       </span>
       <span className="block mt-1 font-mono-retro font-bold tracking-[0.28em] text-[#3A3F44]/75 text-xs sm:text-sm leading-none">
         SNAKE MAZE

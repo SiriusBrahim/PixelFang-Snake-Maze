@@ -146,7 +146,7 @@ export const Controls: React.FC<ControlsProps> = ({
       )}
 
       {mode === 'alternative' && (
-        <div className={`relative ${dpadContainerClass} flex items-center justify-center`}>
+        <div className={`pf-dpad relative ${dpadContainerClass} flex items-center justify-center`}>
           {/* UP */}
           <button
             type="button"
