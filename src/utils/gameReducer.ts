@@ -29,6 +29,10 @@ export interface GameEngineState {
   foodsSinceMystery: number;
   foodsSinceBonus: number;
   foodRemainingMs: number;
+  baseGameSpeed: number;
+  speedEffectMultiplier: number;
+  speedEffectRemainingMs: number;
+  ghostRemainingMs: number;
 }
 
 export interface GameEvent {
@@ -85,6 +89,10 @@ export function createInitialGameState(
     foodsSinceMystery: 0,
     foodsSinceBonus: 0,
     foodRemainingMs: 0,
+    baseGameSpeed: modeConfig.initialSpeed ?? DIFFICULTY_PROFILES[difficultyProfile].initialSpeed,
+    speedEffectMultiplier: 1,
+    speedEffectRemainingMs: 0,
+    ghostRemainingMs: 0,
     timeRemainingMs: modeConfig.timeLimitSeconds ? modeConfig.timeLimitSeconds * 1000 : undefined,
   };
 }
@@ -245,6 +253,10 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         foodsSinceMystery: baseState.foodsSinceMystery ?? 0,
         foodsSinceBonus: baseState.foodsSinceBonus ?? 0,
         foodRemainingMs: baseState.foodRemainingMs ?? 0,
+        baseGameSpeed: baseState.baseGameSpeed ?? baseState.gameSpeed,
+        speedEffectMultiplier: baseState.speedEffectMultiplier ?? 1,
+        speedEffectRemainingMs: baseState.speedEffectRemainingMs ?? 0,
+        ghostRemainingMs: baseState.ghostRemainingMs ?? 0,
         obstacles: modeConfig.hasObstacles ? [...customObs] : [],
       };
       initialState.food = freeCells(initialState.snake, initialState.obstacles, [], random, initialState.snake[0]) ?? initialState.food;
@@ -263,6 +275,10 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         foodsSinceMystery: action.state.foodsSinceMystery ?? 0,
         foodsSinceBonus: action.state.foodsSinceBonus ?? 0,
         foodRemainingMs: action.state.foodRemainingMs ?? 0,
+        baseGameSpeed: action.state.baseGameSpeed ?? action.state.gameSpeed,
+        speedEffectMultiplier: action.state.speedEffectMultiplier ?? 1,
+        speedEffectRemainingMs: action.state.speedEffectRemainingMs ?? 0,
+        ghostRemainingMs: action.state.ghostRemainingMs ?? 0,
         directionQueue: [],
         eventId: state.eventId,
         event: null,
@@ -293,6 +309,11 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
       const foodRemainingMs = Math.max(0, (state.foodRemainingMs ?? 0) - elapsed);
       const foodExpired = state.foodType !== 'regular' && foodRemainingMs <= 0;
       const activeFoodType: FoodType = foodExpired ? 'regular' : state.foodType;
+      const baseGameSpeed = state.baseGameSpeed ?? state.gameSpeed / (state.speedEffectMultiplier || 1);
+      const speedEffectRemainingMs = Math.max(0, (state.speedEffectRemainingMs ?? 0) - elapsed);
+      const speedEffectMultiplier = speedEffectRemainingMs > 0 ? (state.speedEffectMultiplier ?? 1) : 1;
+      const gameSpeedAtTick = baseGameSpeed * speedEffectMultiplier;
+      const ghostRemainingMs = Math.max(0, (state.ghostRemainingMs ?? 0) - elapsed);
 
       // FR-13-R: Time Attack countdown
       let nextTimeRemaining = state.timeRemainingMs;
@@ -363,8 +384,9 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
 
       // BFR-18: Tail-Follow collision logic (P0)
       const bodyToCheck = growsThisTick ? state.snake : state.snake.slice(0, -1);
+      const collisionBody = ghostRemainingMs > 0 ? bodyToCheck.slice(0, -1) : bodyToCheck;
       const bodySet = new Set<string>();
-      for (const [bx, by] of bodyToCheck) bodySet.add(`${bx},${by}`);
+      for (const [bx, by] of collisionBody) bodySet.add(`${bx},${by}`);
 
       const hitOwnTail = bodySet.has(headKey);
       const hitObstacle = obstaclesSet.has(headKey);
@@ -379,6 +401,11 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         specialFoodCooldownMs: nextSpecialFoodCooldownMs,
         foodType: activeFoodType,
         foodRemainingMs: foodExpired ? 0 : foodRemainingMs,
+        baseGameSpeed,
+        speedEffectMultiplier,
+        speedEffectRemainingMs,
+        gameSpeed: gameSpeedAtTick,
+        ghostRemainingMs,
       };
 
       if (hitOwnTail || hitObstacle) {
@@ -435,10 +462,13 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         // Adjust speed using mode speedIncrement + difficulty profile + food effect
         const speedInc = state.modeConfig.speedIncrement;
         const difficulty = getDifficultyConfig(state);
-        const gameSpeed = Math.min(
+        const nextBaseGameSpeed = Math.min(
           difficulty.initialSpeed,
-          Math.max(difficulty.minSpeed, (state.gameSpeed - speedInc) * effect.speedMultiplier)
+          Math.max(difficulty.minSpeed, baseGameSpeed - speedInc)
         );
+        const nextSpeedMultiplier = effect.speedMultiplier !== 1 ? effect.speedMultiplier : speedEffectMultiplier;
+        const nextSpeedEffectRemainingMs = effect.durationMs > 0 ? effect.durationMs : speedEffectRemainingMs;
+        const gameSpeed = nextBaseGameSpeed * nextSpeedMultiplier;
 
         // Adjust snake segments
         if (effect.segmentsDelta < 0) {
@@ -508,7 +538,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         }
         const specialFoodCooldownMs = 0;
         return withEvent(
-          { ...movedState, snake, obstacles, bonusFood, food: nextFood, score, gameSpeed, foodType: nextFoodType, foodRemainingMs: nextFoodDisplayMs, foodsSinceSpecial: nextFoodsSinceSpecial, foodsSinceMystery: nextFoodsSinceMystery, foodsSinceBonus: nextFoodsSinceBonus, nextSpecialFoodAt, specialFoodCooldownMs },
+          { ...movedState, snake, obstacles, bonusFood, food: nextFood, score, gameSpeed, baseGameSpeed: nextBaseGameSpeed, speedEffectMultiplier: nextSpeedMultiplier, speedEffectRemainingMs: nextSpeedEffectRemainingMs, ghostRemainingMs: effect.ghostDurationMs > 0 ? effect.ghostDurationMs : ghostRemainingMs, foodType: nextFoodType, foodRemainingMs: nextFoodDisplayMs, foodsSinceSpecial: nextFoodsSinceSpecial, foodsSinceMystery: nextFoodsSinceMystery, foodsSinceBonus: nextFoodsSinceBonus, nextSpecialFoodAt, specialFoodCooldownMs },
           {
             type: 'regular-food',
             score,
