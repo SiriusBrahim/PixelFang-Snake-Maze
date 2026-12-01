@@ -685,6 +685,7 @@ export const App: React.FC = () => {
       iceFoodsThisGame: foodTypeCountsRef.current.ice,
       poisonFoodsThisGame: foodTypeCountsRef.current.poison,
       mysteryFoodsThisGame: foodTypeCountsRef.current.mystery,
+      ghostFoodsThisGame: foodTypeCountsRef.current.ghost,
       playedCustomMaze: playedCustomMazeRef.current,
       longestSnakeThisGame: longestSnakeRef.current,
     };
