@@ -3,7 +3,7 @@ import { Direction, FoodType, GameMode, Point } from '../types.ts';
 import { GAME_MODES, GameModeConfig } from '../constants/gameModes.ts';
 import { applyFoodEffect } from './foodTypes.ts';
 import { getReachableCells, isPathAvailable } from './pathfinding.ts';
-import { DIFFICULTY_PROFILES, DifficultyProfile, hasCrossedBonusSpawnScore, rollFoodType } from './difficultyManager.ts';
+import { DIFFICULTY_PROFILES, DifficultyProfile, rollFoodType } from './difficultyManager.ts';
 import { isGameMode } from './gameSession.ts';
 
 export interface GameEngineState {
@@ -519,7 +519,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
 
         // Special food is paced by both pickup count and active gameplay time.
         // A failed random roll also requires a fresh pickup batch and short cooldown.
-        const isNormalPickup = state.foodType === 'regular';
+        const isNormalFoodForSpecial = activeFoodType === 'regular';
         const foodsSinceSpecial = (state.foodsSinceSpecial ?? 0) + (isNormalFoodForSpecial ? 1 : 0);
         const foodsSinceMystery = (state.foodsSinceMystery ?? 0) + (isNormalFoodForSpecial ? 1 : 0);
         let nextFoodsSinceSpecial = foodsSinceSpecial;
