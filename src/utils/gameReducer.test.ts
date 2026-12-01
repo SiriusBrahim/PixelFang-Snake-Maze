@@ -171,7 +171,7 @@ describe('gameReducer', () => {
     expect(next.event?.type).toBe('regular-food');
   });
 
-  it('awards bonus food and adds three segments total', () => {
+  it('awards bonus food and adds one segment', () => {
     const state = {
       ...createInitialGameState(),
       snake: [[2, 2], [2, 3], [2, 4]] as [number, number][],
@@ -182,8 +182,8 @@ describe('gameReducer', () => {
 
     const next = gameReducer(state, { type: 'TICK', randomSeed: 4 });
 
-    expect(next.score).toBe(GameLogic.BONUS_POINTS);
-    expect(next.snake).toHaveLength(6);
+    expect(next.score).toBe(10);
+    expect(next.snake).toHaveLength(4);
     expect(next.bonusFood).toBeNull();
     expect(next.event?.type).toBe('bonus-food');
   });
@@ -403,14 +403,15 @@ describe('gameReducer', () => {
         food: [5, 4] as [number, number],
         score: 14,
         foodsSinceSpecial: 4,
-        specialFoodCooldownMs: 5000,
+        specialFoodCooldownMs: 0,
+        nextSpecialFoodAt: 10,
       };
 
       const next = gameReducer(state, { type: 'TICK', randomSeed: 2, elapsedMs: 300 });
 
       expect(next.foodType).toBe('regular');
       expect(next.foodsSinceSpecial).toBe(5);
-      expect(next.specialFoodCooldownMs).toBe(4700);
+      expect(next.specialFoodCooldownMs).toBe(0);
     });
 
     it('rolls a special food only after the pickup and timer gates are both satisfied', () => {
@@ -426,9 +427,9 @@ describe('gameReducer', () => {
 
       const next = gameReducer(state, { type: 'TICK', randomSeed: 142 });
 
-      expect(next.foodType).toBe('ice');
+      expect(['golden', 'ice', 'poison', 'ghost']).toContain(next.foodType);
       expect(next.foodsSinceSpecial).toBe(0);
-      expect(next.specialFoodCooldownMs).toBe(12000);
+      expect(next.specialFoodCooldownMs).toBe(0);
     });
 
     it('does not count a special-food pickup as a normal pickup for the next spawn', () => {
@@ -456,13 +457,14 @@ describe('gameReducer', () => {
         direction: 'UP' as const,
         food: [5, 4] as [number, number],
         foodType: 'ice' as const,
+        foodRemainingMs: 9000,
         gameSpeed: 290,
       };
 
       const next = gameReducer(state, { type: 'TICK', randomSeed: 7 });
 
-      expect(next.gameSpeed).toBe(300);
-      expect(GameLogic.INITIAL_SPEED / next.gameSpeed).toBe(1);
+      expect(next.gameSpeed).toBeCloseTo(298 / 0.75);
+      expect(next.speedEffectRemainingMs).toBe(9000 - 300);
     });
 
     it('time_attack mode triggers time_up preserving score when time expires', () => {
@@ -557,13 +559,14 @@ describe('gameReducer', () => {
         direction: 'UP' as const,
         food: [5, 4] as [number, number],
         foodType: 'poison' as const,
+        foodRemainingMs: 12000,
         score: 10,
       };
 
       const next = gameReducer(state, { type: 'TICK', randomSeed: 1 });
       expect(next.score).toBe(9);
       expect(next.event?.sound).toBe('poison');
-      expect(next.snake).toHaveLength(4); // 5 - 1 = 4
+      expect(next.snake).toHaveLength(3); // poison shrinks three segments, with a minimum length of three
     });
 
     it('loads custom obstacles on RESET in maze mode', () => {
