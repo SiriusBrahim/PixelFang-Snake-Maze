@@ -537,6 +537,12 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
           if (foodsSinceMystery >= 20) {
             nextFoodType = 'mystery';
             nextFoodsSinceMystery = 0;
+            // Mystery takes the spawn slot. If an ordinary special was also due,
+            // restart its interval so the two specials cannot appear back-to-back.
+            if (foodsSinceSpecial >= nextSpecialFoodAt) {
+              nextFoodsSinceSpecial = 0;
+              nextSpecialFoodAt = 5 + Math.floor(random() * 6);
+            }
           } else if (foodsSinceSpecial >= nextSpecialFoodAt) {
             nextFoodType = rollFoodType(random, false, score);
             nextFoodsSinceSpecial = 0;
