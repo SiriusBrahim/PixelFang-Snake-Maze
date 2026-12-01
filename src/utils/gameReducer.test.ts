@@ -360,7 +360,7 @@ describe('gameReducer', () => {
       }
     );
 
-    it('spawns bonus food when a multi-point effect crosses a checkpoint', () => {
+    it('does not spawn bonus food before the 50-point and ten-normal-food gates', () => {
       const state = {
         ...createInitialGameState('maze'),
         snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
@@ -373,8 +373,8 @@ describe('gameReducer', () => {
       const next = gameReducer(state, { type: 'TICK', randomSeed: 42 });
 
       expect(next.score).toBe(12);
-      expect(next.bonusFood).not.toBeNull();
-      expect(next.event?.bonusSpawned).toBe(true);
+      expect(next.bonusFood).toBeNull();
+      expect(next.event?.bonusSpawned).toBe(false);
     });
 
     it('waits for both five food pickups and the active-time cooldown before rolling a special food', () => {
@@ -439,6 +439,7 @@ describe('gameReducer', () => {
         direction: 'UP' as const,
         food: [5, 4] as [number, number],
         foodType: 'golden' as const,
+        foodRemainingMs: 8000,
         score: 20,
         foodsSinceSpecial: 2,
         specialFoodCooldownMs: 0,
@@ -528,6 +529,7 @@ describe('gameReducer', () => {
         direction: 'UP' as const,
         food: [5, 4] as [number, number],
         foodType: 'golden' as const,
+        foodRemainingMs: 8000,
       };
 
       const next = gameReducer(state, { type: 'TICK', randomSeed: 1 });
@@ -542,14 +544,17 @@ describe('gameReducer', () => {
         direction: 'UP' as const,
         food: [5, 4] as [number, number],
         foodType: 'ice' as const,
+        foodRemainingMs: 9000,
         gameSpeed: 200,
+        baseGameSpeed: 200,
       };
 
       const next = gameReducer(state, { type: 'TICK', randomSeed: 1 });
-      expect(next.score).toBe(2);
+      expect(next.score).toBe(1);
       expect(next.event?.sound).toBe('ice');
-      // 200 - 2 (speedIncrement) + 40 (ice slowing delta) = 238
-      expect(next.gameSpeed).toBe(238);
+      // Base interval advances by 2ms, then 25% slower is applied temporarily.
+      expect(next.gameSpeed).toBeCloseTo(198 / 0.75);
+      expect(next.speedEffectRemainingMs).toBe(9000 - 200);
     });
 
     it('handles poison food (-1 score, drops 1 segment, poison sound)', () => {
