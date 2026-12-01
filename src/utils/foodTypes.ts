@@ -33,7 +33,7 @@ export function applyFoodEffect(type: FoodType, random: () => number = Math.rand
     const choices = ['golden', 'ice', 'poison', 'ghost'] as const;
     const chosen = choices[Math.min(3, Math.floor(random() * choices.length))];
     const effect = baseEffect(chosen);
-    return { ...effect, scoreDelta: effect.scoreDelta * 2, segmentsDelta: effect.segmentsDelta * 2, sound: 'mystery' };
+    return { ...effect, scoreDelta: effect.scoreDelta * 2, segmentsDelta: effect.segmentsDelta * 2, speedMultiplier: chosen === 'ice' ? 2 : chosen === 'poison' ? 1 / 1.4 : 1, sound: 'mystery' };
   }
   if (type === 'bonus') return { scoreDelta: 10, segmentsDelta: 1, speedMultiplier: 1, durationMs: 0, ghostDurationMs: 0, sound: 'bonus' };
   if (type === 'regular') return { scoreDelta: 1, segmentsDelta: 1, speedMultiplier: 1, durationMs: 0, ghostDurationMs: 0, sound: 'regular' };
