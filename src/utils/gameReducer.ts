@@ -85,7 +85,7 @@ export function createInitialGameState(
     foodType: 'regular',
     foodsSinceSpecial: 0,
     specialFoodCooldownMs: 0,
-    nextSpecialFoodAt: 5 + Math.floor(Math.random() * 6),
+    nextSpecialFoodAt: 5,
     foodsSinceMystery: 0,
     foodsSinceBonus: 0,
     foodRemainingMs: 0,
@@ -384,7 +384,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
 
       // BFR-18: Tail-Follow collision logic (P0)
       const bodyToCheck = growsThisTick ? state.snake : state.snake.slice(0, -1);
-      const collisionBody = ghostRemainingMs > 0 ? bodyToCheck.slice(0, -1) : bodyToCheck;
+      const collisionBody = ghostRemainingMs > 0 && growsThisTick ? bodyToCheck.slice(0, -1) : bodyToCheck;
       const bodySet = new Set<string>();
       for (const [bx, by] of collisionBody) bodySet.add(`${bx},${by}`);
 
@@ -472,7 +472,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
 
         // Adjust snake segments
         if (effect.segmentsDelta < 0) {
-          for (let i = 0; i < Math.abs(effect.segmentsDelta); i += 1) {
+          for (let i = 0; i < Math.abs(effect.segmentsDelta) + 1; i += 1) {
             if (snake.length > 3) snake.pop();
           }
         } else if (effect.segmentsDelta > 1) {
