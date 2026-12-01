@@ -367,6 +367,7 @@ describe('gameReducer', () => {
         direction: 'UP' as const,
         food: [5, 4] as [number, number],
         foodType: 'golden' as const,
+        foodRemainingMs: 8000,
         score: 7,
       };
 
@@ -466,6 +467,53 @@ describe('gameReducer', () => {
 
       expect(next.gameSpeed).toBeCloseTo(298 / 0.75);
       expect(next.speedEffectRemainingMs).toBe(5000);
+    });
+
+    it('restores the baseline speed when the temporary ice effect expires', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: [15, 15] as [number, number],
+        gameSpeed: 400,
+        baseGameSpeed: 300,
+        speedEffectMultiplier: 1 / 0.75,
+        speedEffectRemainingMs: 100,
+      };
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 19, elapsedMs: 100 });
+      expect(next.speedEffectRemainingMs).toBe(0);
+      expect(next.speedEffectMultiplier).toBe(1);
+      expect(next.gameSpeed).toBe(300);
+    });
+
+    it('removes an expired special food and replaces it at a different free cell', () => {
+      const oldFood: [number, number] = [15, 15];
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: oldFood,
+        foodType: 'ghost' as const,
+        foodRemainingMs: 100,
+      };
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 20, elapsedMs: 100 });
+      expect(next.foodType).toBe('regular');
+      expect(next.foodRemainingMs).toBe(0);
+      expect(next.food).not.toEqual(oldFood);
+    });
+
+    it('lets ghost mode pass through the tail when growing into that cell', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[2, 2], [3, 2], [3, 1], [2, 1]] as [number, number][],
+        direction: 'UP' as const,
+        food: [2, 1] as [number, number],
+        ghostRemainingMs: 5000,
+      };
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 21 });
+      expect(next.event?.type).toBe('regular-food');
+      expect(next.event?.diedToOwnTail).toBe(false);
+      expect(next.snake[0]).toEqual([2, 1]);
     });
 
     it('time_attack mode triggers time_up preserving score when time expires', () => {
