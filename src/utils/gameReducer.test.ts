@@ -433,6 +433,26 @@ describe('gameReducer', () => {
       expect(next.specialFoodCooldownMs).toBe(0);
     });
 
+    it('prioritizes mystery at twenty normal pickups without back-to-back specials', () => {
+      const state = {
+        ...createInitialGameState('maze'),
+        snake: [[5, 5], [5, 6], [5, 7]] as [number, number][],
+        direction: 'UP' as const,
+        food: [5, 4] as [number, number],
+        score: 19,
+        foodsSinceSpecial: 5,
+        nextSpecialFoodAt: 5,
+        foodsSinceMystery: 19,
+      };
+      const next = gameReducer(state, { type: 'TICK', randomSeed: 142 });
+      expect(next.foodType).toBe('mystery');
+      expect(next.foodRemainingMs).toBe(7000);
+      expect(next.foodsSinceMystery).toBe(0);
+      expect(next.foodsSinceSpecial).toBe(0);
+      expect(next.nextSpecialFoodAt).toBeGreaterThanOrEqual(5);
+      expect(next.nextSpecialFoodAt).toBeLessThanOrEqual(10);
+    });
+
     it('does not count a special-food pickup as a normal pickup for the next spawn', () => {
       const state = {
         ...createInitialGameState('maze'),
