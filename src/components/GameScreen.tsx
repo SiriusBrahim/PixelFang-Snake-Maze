@@ -18,6 +18,7 @@ interface GameScreenProps {
   food: Point;
   bonusFood: Point | null;
   bonusRemainingMs?: number;
+  foodRemainingMs?: number;
   timeRemainingMs?: number;
   foodType?: FoodType;
   direction: Direction;
@@ -55,6 +56,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   food,
   bonusFood,
   bonusRemainingMs = 0,
+  foodRemainingMs = 0,
   timeRemainingMs,
   foodType = 'regular',
   direction,
@@ -80,6 +82,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   onSwipeMove,
   onSwipeEnd,
 }) => {
+  const foodPercent = Math.max(0, Math.min(100, Math.round((foodRemainingMs / ({ golden: 8000, ice: 9000, poison: 12000, ghost: 7000, mystery: 7000 }[foodType] || 1)) * 100)));
   const bonusPercent = Math.max(
     0,
     Math.min(100, Math.round((bonusRemainingMs / GameLogic.BONUS_FOOD_DISPLAY_TIMEOUT_MS) * 100))
@@ -183,7 +186,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           }`}
           aria-hidden={!showStatusStrip}
         >
-            {bonusFood && bonusRemainingMs > 0 ? (
+            {foodType !== 'regular' && foodRemainingMs > 0 ? (
+              <div className="w-full h-full flex items-center gap-1.5 px-1">
+                <Clock className="w-4 h-4 text-[#3A6D88] shrink-0" />
+                <div className="flex-1 h-2.5 bg-black/15 rounded-full overflow-hidden border border-[#3A3F44]/25">
+                  <div className="h-full rounded-full bg-[#3A9BC4] transition-[width] duration-300" style={{ width: `${foodPercent}%` }} />
+                </div>
+                <span className="text-[10px] font-bold font-mono-retro tracking-wider text-[#1E2328] min-w-[42px] text-right">{Math.ceil(foodRemainingMs / 1000)}s</span>
+              </div>
+            ) : bonusFood && bonusRemainingMs > 0 ? (
               <div className="w-full h-full flex items-center gap-1.5 px-1">
                 <Sparkles className="w-4 h-4 text-[#8A6B00] shrink-0" />
                 <div className="flex-1 h-2.5 bg-black/15 rounded-full overflow-hidden border border-[#3A3F44]/25">
