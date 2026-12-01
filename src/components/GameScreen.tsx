@@ -82,7 +82,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   onSwipeMove,
   onSwipeEnd,
 }) => {
-  const foodPercent = Math.max(0, Math.min(100, Math.round((foodRemainingMs / ({ golden: 8000, ice: 9000, poison: 12000, ghost: 7000, mystery: 7000 }[foodType] || 1)) * 100)));
+  const foodPercent = Math.max(0, Math.min(100, Math.round((foodRemainingMs / ({ regular: 1, bonus: 5000, golden: 8000, ice: 9000, poison: 12000, ghost: 7000, mystery: 7000 }[foodType])) * 100)));
   const bonusPercent = Math.max(
     0,
     Math.min(100, Math.round((bonusRemainingMs / GameLogic.BONUS_FOOD_DISPLAY_TIMEOUT_MS) * 100))
