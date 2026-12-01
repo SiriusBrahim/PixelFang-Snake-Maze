@@ -44,6 +44,7 @@ export interface GameData {
   iceFoodsThisGame?: number;
   poisonFoodsThisGame?: number;
   mysteryFoodsThisGame?: number;
+  ghostFoodsThisGame?: number;
   playedCustomMaze?: boolean;
   longestSnakeThisGame?: number;
 }
