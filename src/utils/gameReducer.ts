@@ -502,7 +502,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
               wallHit,
               narrowPass,
               diedToOwnTail: false,
-              foodType: state.foodType,
+              foodType: activeFoodType,
               sound: effect.sound,
             },
             state.gameSpeed
@@ -547,7 +547,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
             narrowPass,
             diedToOwnTail: false,
             foodType: state.foodType,
-            bonusSpawned: bonusFood !== null && state.bonusFood === null && hasCrossedBonusSpawnScore(state.score, score, state.difficultyProfile ?? 'modern'),
+            bonusSpawned: shouldSpawnBonus && bonusFood !== null,
             sound: effect.sound,
           },
           state.gameSpeed
