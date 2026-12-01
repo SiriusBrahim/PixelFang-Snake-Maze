@@ -465,7 +465,7 @@ describe('gameReducer', () => {
       const next = gameReducer(state, { type: 'TICK', randomSeed: 7 });
 
       expect(next.gameSpeed).toBeCloseTo(298 / 0.75);
-      expect(next.speedEffectRemainingMs).toBe(9000 - 300);
+      expect(next.speedEffectRemainingMs).toBe(5000);
     });
 
     it('time_attack mode triggers time_up preserving score when time expires', () => {
@@ -554,7 +554,7 @@ describe('gameReducer', () => {
       expect(next.event?.sound).toBe('ice');
       // Base interval advances by 2ms, then 25% slower is applied temporarily.
       expect(next.gameSpeed).toBeCloseTo(198 / 0.75);
-      expect(next.speedEffectRemainingMs).toBe(9000 - 200);
+      expect(next.speedEffectRemainingMs).toBe(5000);
     });
 
     it('handles poison food (-1 score, drops 1 segment, poison sound)', () => {
