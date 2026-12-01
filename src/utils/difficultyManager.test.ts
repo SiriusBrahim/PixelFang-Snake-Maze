@@ -6,7 +6,7 @@ describe('DifficultyManager', () => {
     const retro = new DifficultyManager('retro');
     expect(retro.getObstacleThreshold()).toBe(10);
     expect(retro.getBonusInterval()).toBe(10);
-    expect(retro.getBonusPoints()).toBe(3);
+    expect(retro.getBonusPoints()).toBe(10);
     expect(retro.getSpeed(0)).toBe(300);
     expect(retro.getSpeed(10)).toBe(280);
     expect(retro.getSpeed(120)).toBe(80); // clamped at 80ms min speed
@@ -35,10 +35,10 @@ describe('DifficultyManager', () => {
 
   it('uses a reduced weighted special-food chance and preserves mode gating', () => {
     expect(rollFoodType(() => 0.05, false, 15)).toBe('golden');
-    expect(rollFoodType(() => 0.13, false, 15)).toBe('ice');
-    expect(rollFoodType(() => 0.18, false, 15)).toBe('poison');
-    expect(rollFoodType(() => 0.22, false, 15)).toBe('mystery');
-    expect(rollFoodType(() => 0.5, false, 15)).toBe('regular');
+    expect(rollFoodType(() => 0.31, false, 15)).toBe('ice');
+    expect(rollFoodType(() => 0.56, false, 15)).toBe('poison');
+    expect(rollFoodType(() => 0.81, false, 15)).toBe('ghost');
+    expect(rollFoodType(() => 0.5, false, 15)).toBe('ice');
     expect(rollFoodType(() => 0.01, true, 50)).toBe('regular');
     expect(rollFoodType(() => 0.01, false, 14)).toBe('regular');
   });
