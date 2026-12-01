@@ -439,7 +439,14 @@ export const App: React.FC = () => {
       if (restored.sessionStats) {
         sessionFoodEatenRef.current = restored.sessionStats.sessionFoodEaten;
         bonusFoodEatenRef.current = restored.sessionStats.bonusFoodEaten;
-        foodTypeCountsRef.current = { golden: 0, ice: 0, poison: 0, ghost: 0, mystery: 0, ...restored.sessionStats.foodTypeCounts };
+        const savedFoodCounts = restored.sessionStats.foodTypeCounts as Partial<typeof foodTypeCountsRef.current>;
+        foodTypeCountsRef.current = {
+          golden: savedFoodCounts.golden ?? 0,
+          ice: savedFoodCounts.ice ?? 0,
+          poison: savedFoodCounts.poison ?? 0,
+          ghost: savedFoodCounts.ghost ?? 0,
+          mystery: savedFoodCounts.mystery ?? 0,
+        };
         playedCustomMazeRef.current = restored.sessionStats.playedCustomMaze;
         longestSnakeRef.current = restored.sessionStats.longestSnake;
         foodWithoutWallRef.current = restored.sessionStats.foodWithoutWall;
