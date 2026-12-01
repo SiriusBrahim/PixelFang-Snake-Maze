@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Zap, Sparkles, Star, Snowflake, Skull } from 'lucide-react';
+import { ArrowLeft, Zap, Sparkles, Star, Snowflake, Skull, Ghost } from 'lucide-react';
 import { ControlMode, Direction, Language, Point, ThemeColors, ButtonSize, HandOrientation, GameMode, FoodType } from '../types.ts';
 import { GameLogic } from '../constants/gameConstants.ts';
 import { SnakeCanvas } from './SnakeCanvas.tsx';
@@ -91,6 +91,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   // nothing to show, so the board never moves when a timer appears.
   const showStatusStrip =
     Boolean(bonusFood && bonusRemainingMs > 0) ||
+    (foodType !== 'regular' && foodRemainingMs > 0) ||
     mode === 'time_attack' ||
     timeRemainingMs !== undefined;
 
@@ -147,6 +148,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           <span className={`pf-food-effect pf-food-effect-${foodInfoType} inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black font-mono-retro ${foodInfoIsResult ? 'is-result' : 'is-available'}`}>
             {foodInfoType === 'golden' && <Star className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
             {foodInfoType === 'ice' && <Snowflake className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+            {foodInfoType === 'ghost' && <Ghost className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
             {foodInfoType === 'poison' && <Skull className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
             {foodInfoType === 'mystery' && <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
             {foodInfoType === 'bonus' && <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
