@@ -28,6 +28,7 @@ export interface GameEngineState {
   nextSpecialFoodAt: number;
   foodsSinceMystery: number;
   foodsSinceBonus: number;
+  foodRemainingMs: number;
 }
 
 export interface GameEvent {
@@ -83,6 +84,7 @@ export function createInitialGameState(
     nextSpecialFoodAt: 5 + Math.floor(Math.random() * 6),
     foodsSinceMystery: 0,
     foodsSinceBonus: 0,
+    foodRemainingMs: 0,
     timeRemainingMs: modeConfig.timeLimitSeconds ? modeConfig.timeLimitSeconds * 1000 : undefined,
   };
 }
@@ -242,6 +244,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         nextSpecialFoodAt: baseState.nextSpecialFoodAt ?? 5,
         foodsSinceMystery: baseState.foodsSinceMystery ?? 0,
         foodsSinceBonus: baseState.foodsSinceBonus ?? 0,
+        foodRemainingMs: baseState.foodRemainingMs ?? 0,
         obstacles: modeConfig.hasObstacles ? [...customObs] : [],
       };
       initialState.food = freeCells(initialState.snake, initialState.obstacles, [], random, initialState.snake[0]) ?? initialState.food;
@@ -259,6 +262,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         nextSpecialFoodAt: action.state.nextSpecialFoodAt ?? 5,
         foodsSinceMystery: action.state.foodsSinceMystery ?? 0,
         foodsSinceBonus: action.state.foodsSinceBonus ?? 0,
+        foodRemainingMs: action.state.foodRemainingMs ?? 0,
         directionQueue: [],
         eventId: state.eventId,
         event: null,
@@ -285,7 +289,10 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
       const random = nextRandom(action.randomSeed);
 
       const elapsed = Math.max(0, action.elapsedMs ?? state.gameSpeed);
-      const nextSpecialFoodCooldownMs = Math.max(0, (state.specialFoodCooldownMs ?? 0) - elapsed);
+      const nextSpecialFoodCooldownMs = 0;
+      const foodRemainingMs = Math.max(0, (state.foodRemainingMs ?? 0) - elapsed);
+      const foodExpired = state.foodType !== 'regular' && foodRemainingMs <= 0;
+      const activeFoodType: FoodType = foodExpired ? 'regular' : state.foodType;
 
       // FR-13-R: Time Attack countdown
       let nextTimeRemaining = state.timeRemainingMs;
@@ -370,6 +377,8 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         lastNarrowCell,
         timeRemainingMs: nextTimeRemaining,
         specialFoodCooldownMs: nextSpecialFoodCooldownMs,
+        foodType: activeFoodType,
+        foodRemainingMs: foodExpired ? 0 : foodRemainingMs,
       };
 
       if (hitOwnTail || hitObstacle) {
@@ -420,7 +429,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
 
       // Regular / Specialized Food eaten (FR-14-R)
       if (eatsRegularFood) {
-        const effect = applyFoodEffect(state.foodType, random);
+        const effect = applyFoodEffect(activeFoodType, random);
         const score = Math.max(0, state.score + effect.scoreDelta);
 
         // Adjust speed using mode speedIncrement + difficulty profile + food effect
@@ -442,7 +451,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         }
 
         // Bonus Food only in modes with hasBonusFood === true.
-        const isNormalPickup = state.foodType === 'regular';
+        const isNormalPickup = activeFoodType === 'regular';
         const foodsSinceBonus = (state.foodsSinceBonus ?? 0) + (isNormalPickup ? 1 : 0);
         const shouldSpawnBonus = isNormalPickup && score >= 50 && foodsSinceBonus >= 10 && state.bonusFood === null;
         const bonusFood = shouldSpawnBonus && state.modeConfig.hasBonusFood
@@ -481,13 +490,13 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         // Special food is paced by both pickup count and active gameplay time.
         // A failed random roll also requires a fresh pickup batch and short cooldown.
         const isNormalPickup = state.foodType === 'regular';
-        const foodsSinceSpecial = (state.foodsSinceSpecial ?? 0) + (isNormalPickup ? 1 : 0);
-        const foodsSinceMystery = (state.foodsSinceMystery ?? 0) + (isNormalPickup ? 1 : 0);
+        const foodsSinceSpecial = (state.foodsSinceSpecial ?? 0) + (isNormalFoodForSpecial ? 1 : 0);
+        const foodsSinceMystery = (state.foodsSinceMystery ?? 0) + (isNormalFoodForSpecial ? 1 : 0);
         let nextFoodsSinceSpecial = foodsSinceSpecial;
         let nextFoodsSinceMystery = foodsSinceMystery;
         let nextFoodType: FoodType = 'regular';
         let nextSpecialFoodAt = state.nextSpecialFoodAt ?? 5;
-        if (isNormalPickup && state.modeConfig.hasObstacles && score >= 15) {
+        if (isNormalFoodForSpecial && state.modeConfig.hasObstacles && score >= 15) {
           if (foodsSinceMystery >= 20) {
             nextFoodType = 'mystery';
             nextFoodsSinceMystery = 0;
@@ -499,7 +508,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         }
         const specialFoodCooldownMs = 0;
         return withEvent(
-          { ...movedState, snake, obstacles, bonusFood, food: nextFood, score, gameSpeed, foodType: nextFoodType, foodsSinceSpecial: nextFoodsSinceSpecial, foodsSinceMystery: nextFoodsSinceMystery, foodsSinceBonus: nextFoodsSinceBonus, nextSpecialFoodAt, specialFoodCooldownMs },
+          { ...movedState, snake, obstacles, bonusFood, food: nextFood, score, gameSpeed, foodType: nextFoodType, foodRemainingMs: nextFoodDisplayMs, foodsSinceSpecial: nextFoodsSinceSpecial, foodsSinceMystery: nextFoodsSinceMystery, foodsSinceBonus: nextFoodsSinceBonus, nextSpecialFoodAt, specialFoodCooldownMs },
           {
             type: 'regular-food',
             score,
