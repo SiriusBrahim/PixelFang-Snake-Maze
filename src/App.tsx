@@ -854,6 +854,7 @@ export const App: React.FC = () => {
           event.sound === 'golden' ? 'golden' :
           event.sound === 'ice' ? 'ice' :
           event.sound === 'poison' ? 'poison' :
+          event.sound === 'ghost' ? 'ghost' :
           event.sound === 'bonus' ? 'bonus' :
           event.foodType === 'mystery' ? 'mystery' : 'regular';
         setFoodEffect(effectType);
@@ -1463,6 +1464,7 @@ export const App: React.FC = () => {
           food={food}
           bonusFood={bonusFood}
           bonusRemainingMs={bonusRemainingMs}
+          foodRemainingMs={gameState.foodRemainingMs}
           timeRemainingMs={gameState.timeRemainingMs}
           foodType={gameState.foodType}
           direction={direction}
