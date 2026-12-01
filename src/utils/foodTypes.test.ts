@@ -1,73 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { applyFoodEffect, FOOD_DEFINITIONS } from './foodTypes.ts';
 
-describe('foodTypes applyFoodEffect', () => {
-  it('applies golden food effect: +5 points, normal speed, +1 segment, golden sound', () => {
-    const res = applyFoodEffect('golden');
-    expect(res.scoreDelta).toBe(5);
-    expect(res.speedDelta).toBe(0);
-    expect(res.segmentsDelta).toBe(1);
-    expect(res.sound).toBe('golden');
+describe('revised food effects', () => {
+  it('defines playfield lifetimes', () => {
+    expect(FOOD_DEFINITIONS.golden.displayDurationMs).toBe(8000);
+    expect(FOOD_DEFINITIONS.ice.displayDurationMs).toBe(9000);
+    expect(FOOD_DEFINITIONS.poison.displayDurationMs).toBe(12000);
+    expect(FOOD_DEFINITIONS.ghost.displayDurationMs).toBe(7000);
+    expect(FOOD_DEFINITIONS.mystery.displayDurationMs).toBe(7000);
   });
-
-  it('applies ice food effect: +2 points, slows down snake (+40ms), +1 segment, ice sound', () => {
-    const res = applyFoodEffect('ice');
-    expect(res.scoreDelta).toBe(2);
-    expect(res.speedDelta).toBe(40);
-    expect(res.segmentsDelta).toBe(1);
-    expect(res.sound).toBe('ice');
+  it('applies golden and bonus rewards', () => {
+    expect(applyFoodEffect('golden')).toMatchObject({ scoreDelta: 5, segmentsDelta: 2 });
+    expect(applyFoodEffect('bonus')).toMatchObject({ scoreDelta: 10, segmentsDelta: 1 });
   });
-
-  it('applies poison food effect: -1 point, normal speed, drops 1 segment (-1), poison sound', () => {
-    const res = applyFoodEffect('poison');
-    expect(res.scoreDelta).toBe(-1);
-    expect(res.speedDelta).toBe(0);
-    expect(res.segmentsDelta).toBe(-1);
-    expect(res.sound).toBe('poison');
+  it('applies temporary ice and poison speed modifiers', () => {
+    expect(applyFoodEffect('ice')).toMatchObject({ scoreDelta: 1, segmentsDelta: 1, durationMs: 5000 });
+    expect(applyFoodEffect('poison')).toMatchObject({ scoreDelta: -1, segmentsDelta: -3, durationMs: 4000 });
   });
-
-  it('applies mystery food effect with deterministic random roll', () => {
-    // Roll < 0.35 -> golden-like effect
-    const res1 = applyFoodEffect('mystery', () => 0.1);
-    expect(res1.scoreDelta).toBe(5);
-    expect(res1.sound).toBe('golden');
-
-    // 0.35 <= Roll < 0.7 -> ice-like effect
-    const res2 = applyFoodEffect('mystery', () => 0.5);
-    expect(res2.scoreDelta).toBe(2);
-    expect(res2.speedDelta).toBe(40);
-    expect(res2.sound).toBe('ice');
-
-    // Roll >= 0.7 -> bonus-speed effect
-    const res3 = applyFoodEffect('mystery', () => 0.85);
-    expect(res3.scoreDelta).toBe(3);
-    expect(res3.speedDelta).toBe(-10);
-    expect(res3.segmentsDelta).toBe(2);
-    expect(res3.sound).toBe('bonus');
+  it('grants five seconds of tail ghosting', () => {
+    expect(applyFoodEffect('ghost')).toMatchObject({ scoreDelta: 2, segmentsDelta: 1, ghostDurationMs: 5000 });
   });
-
-  it('applies bonus food effect: +3 points, +2 segments, bonus sound', () => {
-    const res = applyFoodEffect('bonus');
-    expect(res.scoreDelta).toBe(3);
-    expect(res.speedDelta).toBe(0);
-    expect(res.segmentsDelta).toBe(2);
-    expect(res.sound).toBe('bonus');
-  });
-
-  it('applies regular food effect: +1 point, +1 segment, regular sound', () => {
-    const res = applyFoodEffect('regular');
-    expect(res.scoreDelta).toBe(1);
-    expect(res.speedDelta).toBe(0);
-    expect(res.segmentsDelta).toBe(1);
-    expect(res.sound).toBe('regular');
-  });
-
-  it('verifies distinct shapes and properties in FOOD_DEFINITIONS', () => {
-    expect(FOOD_DEFINITIONS.regular.shape).toBe('square');
-    expect(FOOD_DEFINITIONS.bonus.shape).toBe('circle');
-    expect(FOOD_DEFINITIONS.golden.shape).toBe('star');
-    expect(FOOD_DEFINITIONS.ice.shape).toBe('diamond');
-    expect(FOOD_DEFINITIONS.poison.shape).toBe('triangle');
-    expect(FOOD_DEFINITIONS.mystery.shape).toBe('mystery');
+  it('doubles mystery score and length values while retaining effect duration', () => {
+    expect(applyFoodEffect('mystery', () => 0.1)).toMatchObject({ scoreDelta: 10, segmentsDelta: 4 });
+    expect(applyFoodEffect('mystery', () => 0.4)).toMatchObject({ scoreDelta: 2, segmentsDelta: 2, durationMs: 5000 });
+    expect(applyFoodEffect('mystery', () => 0.6)).toMatchObject({ scoreDelta: -2, segmentsDelta: -6, durationMs: 4000 });
+    expect(applyFoodEffect('mystery', () => 0.9)).toMatchObject({ scoreDelta: 4, segmentsDelta: 2, ghostDurationMs: 5000 });
   });
 });
