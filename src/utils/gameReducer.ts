@@ -309,6 +309,9 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
       const foodRemainingMs = Math.max(0, (state.foodRemainingMs ?? 0) - elapsed);
       const foodExpired = state.foodType !== 'regular' && foodRemainingMs <= 0;
       const activeFoodType: FoodType = foodExpired ? 'regular' : state.foodType;
+      const activeFood = foodExpired
+        ? (freeCells(state.snake, state.obstacles, [state.food, state.bonusFood], random, state.snake[0]) ?? state.food)
+        : state.food;
       const baseGameSpeed = state.baseGameSpeed ?? state.gameSpeed / (state.speedEffectMultiplier || 1);
       const speedEffectRemainingMs = Math.max(0, (state.speedEffectRemainingMs ?? 0) - elapsed);
       const speedEffectMultiplier = speedEffectRemainingMs > 0 ? (state.speedEffectMultiplier ?? 1) : 1;
@@ -376,7 +379,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
       const lastNarrowCell = isNarrow ? head : null;
 
       // Check whether this tick eats food
-      const eatsRegularFood = head[0] === state.food[0] && head[1] === state.food[1];
+      const eatsRegularFood = head[0] === activeFood[0] && head[1] === activeFood[1];
       const eatsBonusFood = Boolean(
         state.bonusFood && head[0] === state.bonusFood[0] && head[1] === state.bonusFood[1]
       );
@@ -399,6 +402,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         lastNarrowCell,
         timeRemainingMs: nextTimeRemaining,
         specialFoodCooldownMs: nextSpecialFoodCooldownMs,
+        food: activeFood,
         foodType: activeFoodType,
         foodRemainingMs: foodExpired ? 0 : foodRemainingMs,
         baseGameSpeed,
