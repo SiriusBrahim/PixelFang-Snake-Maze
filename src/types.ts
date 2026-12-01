@@ -3,7 +3,7 @@ export type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
 export type Point = [number, number];
 
 export type GameMode = 'classic' | 'maze' | 'time_attack' | 'survival';
-export type FoodType = 'regular' | 'bonus' | 'golden' | 'ice' | 'poison' | 'mystery';
+export type FoodType = 'regular' | 'bonus' | 'golden' | 'ice' | 'poison' | 'ghost' | 'mystery';
 export type DifficultyProfile = 'modern' | 'retro';
 
 export type ButtonSize = 'small' | 'medium' | 'large';
