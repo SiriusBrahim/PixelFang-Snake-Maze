@@ -541,7 +541,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
           }
         }
         const specialFoodCooldownMs = 0;
-        const nextFoodDisplayMs = nextFoodType === 'regular' ? 0 : ({ golden: 8000, ice: 9000, poison: 12000, ghost: 7000, mystery: 7000 }[nextFoodType] ?? 0);
+        const nextFoodDisplayMs = nextFoodType === 'regular' ? 0 : ({ regular: 0, bonus: 5000, golden: 8000, ice: 9000, poison: 12000, ghost: 7000, mystery: 7000 }[nextFoodType]);
         return withEvent(
           { ...movedState, snake, obstacles, bonusFood, food: nextFood, score, gameSpeed, baseGameSpeed: nextBaseGameSpeed, speedEffectMultiplier: nextSpeedMultiplier, speedEffectRemainingMs: nextSpeedEffectRemainingMs, ghostRemainingMs: effect.ghostDurationMs > 0 ? effect.ghostDurationMs : ghostRemainingMs, foodType: nextFoodType, foodRemainingMs: nextFoodDisplayMs, foodsSinceSpecial: nextFoodsSinceSpecial, foodsSinceMystery: nextFoodsSinceMystery, foodsSinceBonus: nextFoodsSinceBonus, nextSpecialFoodAt, specialFoodCooldownMs },
           {
