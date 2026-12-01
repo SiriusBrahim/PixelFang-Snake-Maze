@@ -188,7 +188,20 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           }`}
           aria-hidden={!showStatusStrip}
         >
-            {foodType !== 'regular' && foodRemainingMs > 0 ? (
+            {foodType !== 'regular' && foodRemainingMs > 0 && bonusFood && bonusRemainingMs > 0 ? (
+              <div className="w-full h-full flex flex-col justify-center gap-0.5 px-1">
+                <div className="flex w-full items-center gap-1">
+                  <Clock className="w-3 h-3 text-[#3A6D88] shrink-0" />
+                  <div className="flex-1 h-1.5 bg-black/15 rounded-full overflow-hidden"><div className="h-full bg-[#3A9BC4]" style={{ width: `${foodPercent}%` }} /></div>
+                  <span className="text-[9px] font-bold tabular-nums">{Math.ceil(foodRemainingMs / 1000)}s</span>
+                </div>
+                <div className="flex w-full items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-[#8A6B00] shrink-0" />
+                  <div className="flex-1 h-1.5 bg-black/15 rounded-full overflow-hidden"><div className="h-full bg-[#C49A00]" style={{ width: `${bonusPercent}%` }} /></div>
+                  <span className="text-[9px] font-bold tabular-nums">BONUS {Math.ceil(bonusRemainingMs / 1000)}s</span>
+                </div>
+              </div>
+            ) : foodType !== 'regular' && foodRemainingMs > 0 ? (
               <div className="w-full h-full flex items-center gap-1.5 px-1">
                 <Clock className="w-4 h-4 text-[#3A6D88] shrink-0" />
                 <div className="flex-1 h-2.5 bg-black/15 rounded-full overflow-hidden border border-[#3A3F44]/25">
