@@ -486,6 +486,27 @@ export const SnakeCanvas: React.FC<SnakeCanvasProps> = ({
             ctx.restore();
             break;
           }
+          case 'ghost': {
+            const r = cellSize * 0.38;
+            ctx.save();
+            ctx.shadowColor = '#8AD8FF';
+            ctx.shadowBlur = isModern ? 14 : 0;
+            ctx.beginPath();
+            ctx.arc(midX, midY, r, Math.PI, 0);
+            ctx.lineTo(midX + r, midY + r * 0.82);
+            ctx.lineTo(midX + r * 0.45, midY + r * 0.58);
+            ctx.lineTo(midX, midY + r * 0.84);
+            ctx.lineTo(midX - r * 0.45, midY + r * 0.58);
+            ctx.lineTo(midX - r, midY + r * 0.82);
+            ctx.closePath();
+            ctx.fillStyle = '#B8E8FF';
+            ctx.fill();
+            ctx.strokeStyle = '#557A9A';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+            break;
+          }
           case 'mystery': {
             const radius = cellSize * 0.39;
             const orb = ctx.createRadialGradient(
