@@ -38,7 +38,7 @@ export interface GameEvent {
   gameSpeedBefore: number;
   foodType?: FoodType;
   bonusSpawned?: boolean;
-  sound?: 'regular' | 'bonus' | 'golden' | 'ice' | 'poison' | 'mystery';
+  sound?: 'regular' | 'bonus' | 'golden' | 'ice' | 'poison' | 'ghost' | 'mystery';
 }
 
 export type GameAction =
@@ -418,18 +418,17 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
         const difficulty = getDifficultyConfig(state);
         const gameSpeed = Math.min(
           difficulty.initialSpeed,
-          Math.max(difficulty.minSpeed, state.gameSpeed - speedInc + effect.speedDelta)
+          Math.max(difficulty.minSpeed, (state.gameSpeed - speedInc) * effect.speedMultiplier)
         );
 
         // Adjust snake segments
-        if (effect.segmentsDelta < 0 && snake.length > 3) {
-          snake.pop(); // cancel initial growth
-          if (snake.length > 3) snake.pop(); // shrink 1 segment
+        if (effect.segmentsDelta < 0) {
+          for (let i = 0; i < Math.abs(effect.segmentsDelta); i += 1) {
+            if (snake.length > 3) snake.pop();
+          }
         } else if (effect.segmentsDelta > 1) {
           const tail = state.snake[state.snake.length - 1];
-          for (let i = 1; i < effect.segmentsDelta; i++) {
-            snake.push(tail);
-          }
+          for (let i = 1; i < effect.segmentsDelta; i++) snake.push(tail);
         }
 
         // Bonus Food only in modes with hasBonusFood === true.
