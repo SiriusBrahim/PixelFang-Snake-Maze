@@ -383,11 +383,13 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
       const eatsBonusFood = Boolean(
         state.bonusFood && head[0] === state.bonusFood[0] && head[1] === state.bonusFood[1]
       );
-      const growsThisTick = eatsRegularFood || eatsBonusFood;
+      const ghostTailPass = ghostRemainingMs > 0 && (eatsRegularFood || eatsBonusFood) &&
+        head[0] === state.snake[state.snake.length - 1][0] && head[1] === state.snake[state.snake.length - 1][1];
+      const growsThisTick = (eatsRegularFood || eatsBonusFood) && !ghostTailPass;
 
       // BFR-18: Tail-Follow collision logic (P0)
       const bodyToCheck = growsThisTick ? state.snake : state.snake.slice(0, -1);
-      const collisionBody = ghostRemainingMs > 0 && growsThisTick ? bodyToCheck.slice(0, -1) : bodyToCheck;
+      const collisionBody = bodyToCheck;
       const bodySet = new Set<string>();
       for (const [bx, by] of collisionBody) bodySet.add(`${bx},${by}`);
 
@@ -395,6 +397,7 @@ export function gameReducer(state: GameEngineState, action: GameAction): GameEng
       const hitObstacle = obstaclesSet.has(headKey);
 
       const snake = [head, ...state.snake];
+      if (ghostTailPass) snake.pop(); // The tail vacates its cell; do not overlap the head.
       const movedState = {
         ...state,
         direction,
