@@ -32,7 +32,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyProfile, DifficultyConfig> = 
     speedIncrement: 2,
     obstacleStartScore: 10,
     bonusSpawnInterval: 10,
-    bonusPoints: 3,
+    bonusPoints: 10,
     calculateSpeed(score: number) {
       return Math.max(80, 300 - score * 2);
     },
@@ -52,7 +52,7 @@ export const DIFFICULTY_PROFILES: Record<DifficultyProfile, DifficultyConfig> = 
     speedIncrement: 2,
     obstacleStartScore: 40, // Balanced: obstacles begin in intermediate speed zone
     bonusSpawnInterval: 8,
-    bonusPoints: 3,
+    bonusPoints: 10,
     calculateSpeed(score: number) {
       return Math.max(80, 300 - score * 2);
     },
